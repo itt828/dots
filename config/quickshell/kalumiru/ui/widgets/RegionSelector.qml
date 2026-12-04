@@ -15,7 +15,7 @@ Scope {
     required property int selectionBorderWidth
 
     signal selected(string geometry)
-    signal canceled()
+    signal canceled
 
     Variants {
         model: Quickshell.screens

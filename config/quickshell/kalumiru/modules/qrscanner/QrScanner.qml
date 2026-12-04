@@ -6,7 +6,10 @@ import qs.ui.widgets
 RegionSelector {
     active: ControlCenterService.qrSelecting
     prompt: "QRコードをドラッグで囲む • 右クリックでキャンセル"
-    promptFont: Qt.font({family: Theme.fontFamily, bold: true})
+    promptFont: Qt.font({
+        family: Theme.fontFamily,
+        bold: true
+    })
     dimOpacity: 0.2
     selectionOpacity: 0.13
     selectionBorderWidth: 2
