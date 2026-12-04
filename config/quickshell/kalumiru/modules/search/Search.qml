@@ -40,94 +40,13 @@ Scope {
         model: Quickshell.screens
 
         PanelWindow {
-            id: lensSelector
-            required property var modelData
-            property real startX: 0
-            property real startY: 0
-            property real currentX: 0
-            property real currentY: 0
-
-            screen: modelData
-            visible: root.searchService.lensSelecting
-            color: Theme.withAlpha(Theme.textPrimary, 0.4)
-            exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Overlay
-            anchors {
-                top: true
-                left: true
-                right: true
-                bottom: true
-            }
-
-            Rectangle {
-                x: Math.min(lensSelector.startX, lensSelector.currentX)
-                y: Math.min(lensSelector.startY, lensSelector.currentY)
-                width: Math.abs(lensSelector.currentX - lensSelector.startX)
-                height: Math.abs(lensSelector.currentY - lensSelector.startY)
-                visible: lensArea.pressed
-                color: Theme.withAlpha(Theme.mustard800, 0.2)
-                border.color: Theme.mustard800
-                border.width: 3
-            }
-
-            Text {
-                anchors {
-                    top: parent.top
-                    topMargin: 32
-                    horizontalCenter: parent.horizontalCenter
-                }
-                text: "Google Lens: 範囲をドラッグ • 右クリックでキャンセル"
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeBody
-                color: Theme.surface
-                style: Text.Outline
-                styleColor: "#80000000"
-            }
-
-            MouseArea {
-                id: lensArea
-                anchors.fill: parent
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                cursorShape: Qt.CrossCursor
-                onPressed: mouse => {
-                    if (mouse.button === Qt.RightButton) {
-                        root.searchService.cancelLensSelection();
-                        return;
-                    }
-                    lensSelector.startX = mouse.x;
-                    lensSelector.startY = mouse.y;
-                    lensSelector.currentX = mouse.x;
-                    lensSelector.currentY = mouse.y;
-                }
-                onPositionChanged: mouse => {
-                    if (pressed && (pressedButtons & Qt.LeftButton)) {
-                        lensSelector.currentX = mouse.x;
-                        lensSelector.currentY = mouse.y;
-                    }
-                }
-                onReleased: mouse => {
-                    if (mouse.button !== Qt.LeftButton)
-                        return;
-                    const x = Math.round(Math.min(lensSelector.startX, mouse.x) + (lensSelector.modelData.x || 0));
-                    const y = Math.round(Math.min(lensSelector.startY, mouse.y) + (lensSelector.modelData.y || 0));
-                    const width = Math.round(Math.abs(mouse.x - lensSelector.startX));
-                    const height = Math.round(Math.abs(mouse.y - lensSelector.startY));
-                    if (width < 4 || height < 4) {
-                        root.searchService.cancelLensSelection();
-                        return;
-                    }
-                    root.searchService.finishLensSelection(x + "," + y + " " + width + "x" + height);
-                }
-            }
-        }
-    }
-
-    Variants {
-        model: Quickshell.screens
-
-        PanelWindow {
             id: searchWindow
             required property var modelData
+
+            function focusSearchInput(): void {
+                if (root.searchService.visible)
+                    searchInput.forceActiveFocus();
+            }
 
             screen: modelData
             visible: root.searchService.visible || panel.reveal > 0
@@ -139,7 +58,8 @@ Scope {
                 item: panel.blurActive ? panel : null
                 radius: Theme.radiusLarge
             }
-            WlrLayershell.keyboardFocus: panel.shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+            // Niri grants layer-shell keyboard focus on its active output.
+            WlrLayershell.keyboardFocus: root.searchService.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             anchors {
                 top: true
                 left: true
@@ -147,6 +67,13 @@ Scope {
                 bottom: true
             }
             mask: dismissArea.inputRegion
+
+            Item {
+                id: keyboardInputHost
+
+                // Keep the search input focusable on outputs without the visible panel.
+                clip: true
+            }
 
             QsPopupDismissArea {
                 id: dismissArea
@@ -169,11 +96,6 @@ Scope {
                 closedScale: 0.96
                 property real resultsHeight: 72
 
-                function focusSearchInput(): void {
-                    if (shown)
-                        searchInput.forceActiveFocus();
-                }
-
                 function updateResultsHeight(): void {
                     if (!shown || root.searchService.searching)
                         return;
@@ -182,10 +104,9 @@ Scope {
                 }
 
                 onShownChanged: {
-                    if (shown) {
-                        Qt.callLater(focusSearchInput);
+                    Qt.callLater(searchWindow.focusSearchInput);
+                    if (shown)
                         Qt.callLater(updateResultsHeight);
-                    }
                 }
                 onRevealChanged: if (!shown && reveal <= 0)
                     resultsHeight = 72
@@ -241,6 +162,8 @@ Scope {
                         }
 
                         RowLayout {
+                            id: searchInputRow
+
                             anchors.fill: parent
                             anchors.margins: 12
                             spacing: 10
@@ -251,6 +174,8 @@ Scope {
                             }
                             TextInput {
                                 id: searchInput
+
+                                parent: panel.shown ? searchInputRow : keyboardInputHost
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 verticalAlignment: TextInput.AlignVCenter
@@ -262,7 +187,7 @@ Scope {
                                 text: root.searchService.query
                                 focus: true
                                 Window.onActiveChanged: if (Window.active)
-                                    panel.focusSearchInput()
+                                    searchWindow.focusSearchInput()
                                 onTextEdited: root.searchService.query = text
                                 onAccepted: if (!searchInput.inputMethodComposing)
                                     root.searchService.submit()
@@ -273,17 +198,13 @@ Scope {
                                         root.searchService.close();
                                         event.accepted = true;
                                     } else if (event.key === Qt.Key_Down) {
-                                        if (root.searchService.results.length > 0) {
+                                        if (root.searchService.results.length > 0)
                                             root.searchService.selectedIndex = (root.searchService.selectedIndex + 1) % root.searchService.results.length;
-                                            resultsView.positionViewAtIndex(root.searchService.selectedIndex, ListView.Contain);
-                                        }
                                         event.accepted = true;
                                     } else if (event.key === Qt.Key_Up) {
                                         const count = root.searchService.results.length;
-                                        if (count > 0) {
+                                        if (count > 0)
                                             root.searchService.selectedIndex = (root.searchService.selectedIndex + count - 1) % count;
-                                            resultsView.positionViewAtIndex(root.searchService.selectedIndex, ListView.Contain);
-                                        }
                                         event.accepted = true;
                                     } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_7 && (event.modifiers & Qt.ControlModifier)) {
                                         root.searchService.setCategory(root.categoryShortcuts[event.key - Qt.Key_1]);
@@ -351,6 +272,8 @@ Scope {
                         id: resultsView
 
                         currentIndex: count > 0 ? root.searchService.selectedIndex : -1
+                        onCurrentIndexChanged: if (panel.shown && currentIndex >= 0)
+                            positionViewAtIndex(currentIndex, ListView.Contain)
                         highlightMoveDuration: Theme.motionFast
                         highlightResizeDuration: Theme.motionFast
                         highlightMoveVelocity: -1

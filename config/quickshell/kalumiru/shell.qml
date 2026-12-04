@@ -5,6 +5,7 @@ import Quickshell
 import qs.modules.bar
 import qs.modules.controlcenter
 import qs.modules.debug
+import qs.modules.lens
 import qs.modules.lock
 import qs.modules.notifications
 import qs.modules.osd
@@ -34,6 +35,7 @@ ShellRoot {
     Osd {}
     DebugWindow {}
     QrScanner {}
+    Lens {}
     Search {
         bar: mainBar
     }

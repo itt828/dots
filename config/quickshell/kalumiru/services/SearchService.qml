@@ -9,6 +9,7 @@ QtObject {
 
     property bool visible: false
     property string focusedOutputName: ""
+    readonly property var screens: Quickshell.screens
     property bool _opening: false
     property string query: ""
     readonly property var scopes: [
@@ -60,9 +61,6 @@ QtObject {
     readonly property bool searching: visible && !choosingScope && (refreshTimer.running || _queryProcess.running)
     property var _results: []
     property int selectedIndex: 0
-    property bool lensSelecting: false
-    property bool lensBusy: false
-    property string lensGeometry: ""
     property string _activeQuery: ""
     property string _activeCategory: ""
     property string _response: ""
@@ -91,6 +89,9 @@ QtObject {
         refresh();
     }
 
+    onScreensChanged: if (visible)
+        focusedOutputName = availableOutputName(focusedOutputName)
+
     function refresh(): void {
         if (visible && !choosingScope)
             refreshTimer.restart();
@@ -108,17 +109,29 @@ QtObject {
             open();
     }
 
+    function availableOutputName(outputName: string): string {
+        if (screens.some(screen => screen.name === outputName))
+            return outputName;
+        return screens[0]?.name ?? "";
+    }
+
     function showOnOutput(outputName: string): void {
         ControlCenterService.visible = false;
         PowerService.visible = false;
         NotificationService.panelVisible = false;
-        focusedOutputName = outputName;
+        focusedOutputName = availableOutputName(outputName);
         visible = true;
         refresh();
     }
 
     function open(): void {
         visible = false;
+        if (screens.length === 1) {
+            _opening = false;
+            showOnOutput(screens[0].name);
+            return;
+        }
+
         _opening = true;
         focusedOutputName = "";
         if (!_focusedOutputProcess.running)
@@ -178,8 +191,8 @@ QtObject {
             searchWeb(item.value);
             return;
         }
-        if (item.kind === "lens") {
-            startLensSelection();
+        if (item.kind === "lens" || (item.kind === "tool" && item.value === "lens")) {
+            launchLens();
             return;
         }
         if (item.kind === "app") {
@@ -193,10 +206,6 @@ QtObject {
         else if (item.kind === "clipboard" || item.kind === "clipboard-image" || item.kind === "clipboard-file")
             _actionProcess.arguments = ["clipboard", "copy", item.value];
         else if (item.kind === "tool") {
-            if (item.value === "lens") {
-                startLensSelection();
-                return;
-            }
             const pages = {
                 "control-center": 0,
                 calendar: 1,
@@ -246,21 +255,11 @@ QtObject {
         _clearClipboardProcess.running = true;
     }
 
-    function startLensSelection(): void {
-        if (lensSelecting || lensBusy)
-            return;
-        close();
-        lensSelecting = true;
-    }
-
-    function finishLensSelection(geometry: string): void {
-        lensGeometry = geometry;
-        lensSelecting = false;
-        lensBusy = true;
-    }
-
-    function cancelLensSelection(): void {
-        lensSelecting = false;
+    function launchLens(): void {
+        if (LensService.canStartSelection) {
+            close();
+            LensService.startSelection();
+        }
     }
 
     readonly property BackendProcess _focusedOutputProcess: BackendProcess {
@@ -280,8 +279,6 @@ QtObject {
         onExited: {
             if (!root._opening)
                 return;
-            if (!root.focusedOutputName && Quickshell.screens.length > 0)
-                root.focusedOutputName = Quickshell.screens[0].name;
             root._opening = false;
             root.showOnOutput(root.focusedOutputName);
         }
@@ -373,10 +370,4 @@ QtObject {
     }
 
     readonly property BackendProcess _actionProcess: BackendProcess {}
-
-    readonly property BackendProcess _lensProcess: BackendProcess {
-        running: root.lensBusy
-        arguments: ["tool", "lens", root.lensGeometry]
-        onExited: root.lensBusy = false
-    }
 }

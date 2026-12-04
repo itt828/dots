@@ -22,8 +22,8 @@ Scope {
         }
 
         function lens(): string {
-            SearchService.startLensSelection();
-            return SearchService.lensSelecting ? "selecting" : "busy";
+            SearchService.launchLens();
+            return LensService.selecting ? "selecting" : "busy";
         }
     }
 }
