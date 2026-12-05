@@ -55,7 +55,17 @@ func rankResults(items []match.Result, query string, tool bool, limit int) []mat
 		if tool {
 			secondary += " " + item.Value
 		}
-		if score, ok := match.RankedMatch(item.Title, secondary, query); ok {
+		score, matched := match.RankedMatch(item.Title, secondary, query)
+		for _, alias := range item.SearchAliases {
+			if aliasScore, ok := match.FuzzyScore(alias, query); ok {
+				// Prefer a displayed title when it matches equally well.
+				const aliasPenalty = 10
+				if !matched || aliasScore+aliasPenalty < score {
+					score, matched = aliasScore+aliasPenalty, true
+				}
+			}
+		}
+		if matched {
 			list = append(list, ranked{score, item})
 		}
 	}

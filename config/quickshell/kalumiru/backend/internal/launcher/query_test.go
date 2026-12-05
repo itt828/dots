@@ -110,3 +110,27 @@ func TestCatalogRefreshAndFavoriteOrder(t *testing.T) {
 		t.Fatalf("deleted app still returned: %+v, %v", results, err)
 	}
 }
+
+func TestAppSearchKeepsJapaneseTitleWithEnglishAliases(t *testing.T) {
+	index, _ := testIndex(t)
+	dir := filepath.Join(os.Getenv("XDG_DATA_HOME"), "applications")
+	writeTestFile(t, filepath.Join(dir, "org.gnome.Nautilus.desktop"), []byte(`[Desktop Entry]
+Type=Application
+Name=Files
+Name[ja]=ファイル
+Name[en_GB]=File Browser
+GenericName=File Manager
+GenericName[ja]=ファイルマネージャー
+`))
+	writeTestFile(t, filepath.Join(dir, "archive.desktop"), []byte("[Desktop Entry]\nType=Application\nName=Files Archive\n"))
+	index.Refresh()
+
+	for _, query := range []string{"ファイル", "files", "nautilus", "file browser", "file manager"} {
+		t.Run(query, func(t *testing.T) {
+			results, err := index.Query(query, "apps", nil)
+			if err != nil || len(results) == 0 || results[0].DesktopID != "org.gnome.Nautilus.desktop" || results[0].Title != "ファイル" {
+				t.Fatalf("expected ファイル to rank first: %+v, %v", results, err)
+			}
+		})
+	}
+}

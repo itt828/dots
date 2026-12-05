@@ -2,7 +2,6 @@ package launcher
 
 import (
 	"bufio"
-	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/match"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -10,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/match"
 )
 
 type desktopFile struct {
@@ -108,7 +109,29 @@ func application(file desktopFile) (match.Result, bool) {
 	if description == "" {
 		description = "アプリを起動"
 	}
-	return match.Result{Kind: "app", DesktopID: file.id, Title: name, Subtitle: description, Value: file.path, Icon: values["Icon"]}, true
+	result := match.Result{Kind: "app", DesktopID: file.id, Title: name, Subtitle: description, Value: file.path, Icon: values["Icon"]}
+	result.SearchAliases = applicationAliases(result, values)
+	return result, true
+}
+
+func applicationAliases(app match.Result, values map[string]string) []string {
+	id := strings.TrimSuffix(app.DesktopID, ".desktop")
+	lastPart := id[strings.LastIndexByte(id, '.')+1:]
+	aliases := []string{values["Name"], values["GenericName"], id, lastPart}
+	for key, value := range values {
+		field, locale, ok := strings.Cut(strings.TrimSuffix(key, "]"), "[")
+		if !ok || (field != "Name" && field != "GenericName") {
+			continue
+		}
+		if locale == "en" || strings.HasPrefix(locale, "en_") || strings.HasPrefix(locale, "en@") {
+			aliases = append(aliases, value)
+		}
+	}
+	aliases = slices.DeleteFunc(aliases, func(value string) bool {
+		return value == "" || strings.EqualFold(value, app.Title) || strings.EqualFold(value, app.Subtitle)
+	})
+	slices.Sort(aliases)
+	return slices.Compact(aliases)
 }
 
 func desktopEntry(path string) (map[string]string, error) {
