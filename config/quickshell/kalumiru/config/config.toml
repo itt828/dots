@@ -13,7 +13,7 @@ mode = "light" # light | dark
 [search.shortcuts]
 # Use desktop entry IDs, including the .desktop suffix.
 apps = [
-    "org.mozilla.firefox.desktop",
+    "firefox.desktop",
     "discord.desktop",
     "net.thunderbird.Thunderbird.desktop",
     "logseq.desktop",

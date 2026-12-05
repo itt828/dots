@@ -10,7 +10,6 @@ QsPopupSurface {
 
     required property int screenWidth
     required property int screenHeight
-    required property Item keyboardInputHost
 
     transformOrigin: Item.Top
     entryX: 0
@@ -25,10 +24,9 @@ QsPopupSurface {
         resultsHeight = Math.min(420, Math.max(minimumResultsHeight, resultsView.estimatedRowsHeight()));
     }
 
-    onShownChanged: {
+    onShownChanged: if (shown) {
         Qt.callLater(searchInput.focusInput);
-        if (shown)
-            Qt.callLater(updateResultsHeight);
+        Qt.callLater(updateResultsHeight);
     }
     onRevealChanged: if (!shown && reveal <= 0)
         resultsHeight = minimumResultsHeight
@@ -77,8 +75,6 @@ QsPopupSurface {
 
             Layout.fillWidth: true
             Layout.preferredHeight: 52
-            keyboardInputHost: root.keyboardInputHost
-            panelShown: root.shown
         }
 
         SearchScopePicker {

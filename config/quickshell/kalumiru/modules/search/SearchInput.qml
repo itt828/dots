@@ -8,12 +8,10 @@ import qs.ui.widgets
 Rectangle {
     id: root
 
-    required property Item keyboardInputHost
-    required property bool panelShown
     readonly property var categoryShortcuts: ["all", "apps", "web", "files", "tools", "clipboard", "calc"]
 
     function focusInput(): void {
-        if (SearchService.visible)
+        if (enabled)
             searchInput.forceActiveFocus();
     }
 
@@ -26,8 +24,6 @@ Rectangle {
     }
 
     RowLayout {
-        id: searchInputRow
-
         anchors.fill: parent
         anchors.margins: 12
         spacing: 10
@@ -39,7 +35,6 @@ Rectangle {
         TextInput {
             id: searchInput
 
-            parent: root.panelShown ? searchInputRow : root.keyboardInputHost
             Layout.fillWidth: true
             Layout.fillHeight: true
             verticalAlignment: TextInput.AlignVCenter

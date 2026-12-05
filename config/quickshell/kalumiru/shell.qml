@@ -36,9 +36,7 @@ ShellRoot {
     DebugWindow {}
     QrScanner {}
     Lens {}
-    Search {
-        bar: mainBar
-    }
+    Search {}
     SearchIpc {}
     ThemeIpc {}
     PowerMenu {

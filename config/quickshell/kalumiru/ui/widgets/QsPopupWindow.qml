@@ -8,9 +8,8 @@ PanelWindow {
 
     required property QsPopupSurface popupSurface
     required property bool popupActive
-    property Region passthroughRegion: null
 
-    signal dismissed()
+    signal dismissed
 
     visible: popupActive || popupSurface.reveal > 0
     color: "transparent"
@@ -32,7 +31,6 @@ PanelWindow {
         id: dismissArea
 
         enabled: root.popupActive
-        passthroughRegion: root.passthroughRegion
         onClicked: root.dismissed()
     }
 
