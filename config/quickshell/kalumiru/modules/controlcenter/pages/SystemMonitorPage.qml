@@ -5,7 +5,7 @@ import qs.ui.theme
 import qs.services
 
 ColumnLayout {
-    spacing: 8
+    spacing: Tokens.space.md
 
     QsSectionLabel {
         text: "システムモニター"

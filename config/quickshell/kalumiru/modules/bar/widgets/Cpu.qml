@@ -18,7 +18,5 @@ Item {
         iconName: Icons.cpu
         showLabel: true
         labelText: cpuService.label
-        progressColor: Theme.textPrimary
-        trackColor: Theme.border
     }
 }

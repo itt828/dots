@@ -38,14 +38,14 @@ Rectangle {
             return;
         const end = shown ? 1 : 0;
         motion.stop();
-        if (!animated || !Theme.motionEnabled || reveal === end) {
+        if (!animated || !Tokens.motion.enabled || reveal === end) {
             reveal = end;
             return;
         }
 
         motion.from = reveal;
         motion.to = end;
-        motion.duration = shown ? Theme.motionEnter : Theme.motionExit;
+        motion.duration = shown ? Tokens.motion.enter : Tokens.motion.exit;
         motion.easing.type = shown ? Easing.OutBack : Easing.InCubic;
         motion.start();
     }
@@ -63,9 +63,9 @@ Rectangle {
     }
 
     Connections {
-        target: Theme
-        function onMotionEnabledChanged(): void {
-            if (!Theme.motionEnabled)
+        target: Tokens.motion
+        function onEnabledChanged(): void {
+            if (!Tokens.motion.enabled)
                 root.updateReveal();
         }
     }

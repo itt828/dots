@@ -2,8 +2,8 @@ import QtQuick
 import qs.ui.theme
 
 Text {
-    color: Theme.muted
-    font.family: Theme.fontFamily
-    font.pixelSize: Theme.fontSizeSmall
-    font.weight: Font.DemiBold
+    color: Colors.content.secondary
+    font.family: Tokens.font.family.ui
+    font.pixelSize: Tokens.font.size.label
+    font.weight: Tokens.font.weight.semibold
 }

@@ -6,6 +6,7 @@ RectangularShadow {
     id: root
 
     required property Rectangle surface
+    property Tokens.ShadowStyle preset: Tokens.shadow.window
     readonly property QsPopupSurface popup: surface as QsPopupSurface
 
     anchors.fill: surface
@@ -19,7 +20,7 @@ RectangularShadow {
         y: root.popup?.offsetY ?? 0
     }
     z: surface.z
-    color: Theme.shadow
-    blur: Theme.windowShadowBlur
-    offset: Qt.vector2d(0, Theme.windowShadowOffset)
+    color: preset.color
+    blur: preset.blur
+    offset: preset.offset
 }

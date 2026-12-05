@@ -21,7 +21,7 @@ PopupWindow {
     anchor {
         edges: Edges.Bottom | Edges.Right
         gravity: Edges.Bottom | Edges.Left
-        margins.bottom: -5
+        margins.bottom: -Tokens.space.xs
     }
     mask: Region {
         item: surface
@@ -83,17 +83,17 @@ PopupWindow {
         id: surface
 
         anchors.fill: parent
-        color: Theme.surface
-        radius: 12
-        border.color: Theme.borderPrimary
-        border.width: 1
+        color: Colors.surface.floating
+        radius: Tokens.corner.lg
+        border.color: Colors.border.subtle
+        border.width: Tokens.stroke.border
 
         ColumnLayout {
             id: content
 
             anchors.fill: parent
-            anchors.margins: 6
-            spacing: 4
+            anchors.margins: Tokens.space.sm
+            spacing: Tokens.space.xs
 
             QsButton {
                 Layout.fillWidth: true
@@ -160,8 +160,8 @@ PopupWindow {
 
                     width: ListView.view?.width ?? 0
                     height: separator ? 9 : 34
-                    leftPadding: 10
-                    rightPadding: 10
+                    leftPadding: Tokens.space.base
+                    rightPadding: Tokens.space.base
                     enabled: (modelData?.enabled ?? false) && !separator
                     hoverEnabled: true
                     highlighted: ListView.isCurrentItem
@@ -174,13 +174,13 @@ PopupWindow {
                     onClicked: root.activate(modelData)
 
                     background: Rectangle {
-                        radius: Theme.radiusSmall
-                        color: option.enabled && (option.hovered || option.highlighted || option.activeFocus) ? Theme.hover : "transparent"
+                        radius: Tokens.corner.sm
+                        color: option.enabled && (option.hovered || option.highlighted || option.activeFocus) ? Colors.interaction.backgroundHover : "transparent"
                     }
 
                     contentItem: RowLayout {
                         visible: option.modelData !== null && !option.separator
-                        spacing: 8
+                        spacing: Tokens.space.md
 
                         Image {
                             Layout.preferredWidth: 16
@@ -198,39 +198,42 @@ PopupWindow {
                         }
 
                         Text {
+                            font.weight: Tokens.font.weight.regular
                             Layout.fillWidth: true
                             text: option.text
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
-                            color: option.enabled ? Theme.ink : Theme.disabledInk
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeBody
+                            color: option.enabled ? Colors.content.primary : Colors.content.disabled
+                            font.family: Tokens.font.family.ui
+                            font.pixelSize: Tokens.font.size.body
                         }
 
                         Text {
+                            font.family: Tokens.font.family.ui
+                            font.weight: Tokens.font.weight.regular
                             visible: option.hasCheck
                             text: option.radio ? (option.marked ? "◉" : "○") : option.checkState === Qt.PartiallyChecked ? "⊟" : option.marked ? "☑" : "☐"
-                            color: option.enabled ? (option.marked ? Theme.mustard800 : Theme.muted) : Theme.disabledInk
-                            font.pixelSize: 16
+                            color: option.enabled ? (option.marked ? Colors.selection.item.indicator : Colors.content.secondary) : Colors.content.disabled
+                            font.pixelSize: Tokens.font.size.subtitle
                         }
 
                         QsIcon {
                             visible: option.modelData?.hasChildren ?? false
                             icon: Icons.caretRight
-                            size: 14
-                            color: option.enabled ? Theme.muted : Theme.disabledInk
+                            size: Tokens.icon.xs
+                            color: option.enabled ? Colors.content.secondary : Colors.content.disabled
                         }
                     }
 
                     Rectangle {
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 6
+                        anchors.leftMargin: Tokens.space.sm
+                        anchors.rightMargin: Tokens.space.sm
                         anchors.verticalCenter: parent.verticalCenter
                         visible: option.separator
                         height: 1
-                        color: Theme.borderPrimary
+                        color: Colors.border.subtle
                     }
                 }
             }

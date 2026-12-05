@@ -5,7 +5,7 @@ import qs.ui.widgets
 
 Row {
     id: root
-    spacing: 10
+    spacing: Tokens.space.base
 
     Repeater {
         model: UPower.devices
@@ -13,8 +13,8 @@ Row {
         delegate: Rectangle {
             visible: modelData.type === UPowerDeviceType.Battery && modelData.isPresent
 
-            color: (modelData.percentage < 0.2 && modelData.state !== UPowerDeviceState.Charging) ? Theme.errorSurface : "transparent"
-            radius: 8
+            color: (modelData.percentage < 0.2 && modelData.state !== UPowerDeviceState.Charging) ? Colors.status.warning.background : "transparent"
+            radius: Tokens.corner.md
 
             implicitWidth: display.implicitWidth + 16
             implicitHeight: 36
@@ -50,10 +50,10 @@ Row {
                 text: Math.round(modelData.percentage * 100) + "%"
                 color: {
                     if (modelData.state === UPowerDeviceState.Charging)
-                        return Theme.success;
+                        return Colors.status.success.foreground;
                     if (modelData.percentage < 0.2)
-                        return Theme.error;
-                    return Theme.ink;
+                        return Colors.status.warning.foreground;
+                    return Colors.content.primary;
                 }
             }
         }

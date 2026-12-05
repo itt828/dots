@@ -6,7 +6,7 @@ import qs.ui.theme
 import qs.ui.widgets
 
 ColumnLayout {
-    spacing: 10
+    spacing: Tokens.space.base
 
     QsPanelCard {
         QsDetailRow {
@@ -14,16 +14,17 @@ ColumnLayout {
             icon: Icons.clock
 
             Text {
+                font.weight: Tokens.font.weight.regular
                 text: FocusTimerService.formatTime(FocusTimerService.remaining)
-                color: Theme.mustard800
-                font.family: "monospace"
-                font.pixelSize: 21
+                color: Colors.content.primary
+                font.family: Tokens.font.family.mono
+                font.pixelSize: Tokens.font.size.title
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 5
+            spacing: Tokens.space.xs
 
             Repeater {
                 model: [1, 5, 10, 25]
@@ -32,7 +33,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     implicitHeight: 30
                     labelSize: 12
-                    horizontalPadding: 6
+                    horizontalPadding: Tokens.space.sm
                     text: modelData + " 分"
                     highlighted: FocusTimerService.duration === modelData * 60
                     enabled: !FocusTimerService.running
@@ -43,7 +44,7 @@ ColumnLayout {
             QsButton {
                 implicitHeight: 30
                 labelSize: 12
-                horizontalPadding: 7
+                horizontalPadding: Tokens.space.sm
                 text: FocusTimerService.running ? "停止" : FocusTimerService.remaining > 0 && FocusTimerService.remaining < FocusTimerService.duration ? "再開" : "開始"
                 variant: QsButton.Primary
                 onClicked: FocusTimerService.toggle()
@@ -59,13 +60,13 @@ ColumnLayout {
             QsButton {
                 text: FocusTimerService.stopwatchRunning ? "停止" : "開始"
                 implicitHeight: 30
-                horizontalPadding: 8
+                horizontalPadding: Tokens.space.md
                 onClicked: FocusTimerService.toggleStopwatch()
             }
             QsButton {
                 text: "リセット"
                 implicitHeight: 30
-                horizontalPadding: 8
+                horizontalPadding: Tokens.space.md
                 onClicked: FocusTimerService.resetStopwatch()
             }
         }

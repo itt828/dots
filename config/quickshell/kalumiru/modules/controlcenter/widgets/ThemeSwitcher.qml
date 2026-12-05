@@ -6,19 +6,19 @@ import qs.services
 import qs.ui.widgets
 
 ColumnLayout {
-    spacing: Theme.spacing
+    spacing: Tokens.space.base
 
     Text {
         text: "表示モード"
-        color: Theme.textPrimary
-        font.family: Theme.fontFamily
-        font.bold: true
-        font.pixelSize: Theme.fontSizeBody
+        color: Colors.content.primary
+        font.family: Tokens.font.family.ui
+        font.weight: Tokens.font.weight.bold
+        font.pixelSize: Tokens.font.size.body
     }
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: Theme.spacingSmall
+        spacing: Tokens.space.sm
 
         Repeater {
             model: ThemeService.availableModes
@@ -33,7 +33,7 @@ ColumnLayout {
                         auto: "自動"
                     })[modelData]
                 toolTip: modelData === "auto" ? "18:00〜6:00 はダーク" : ""
-                horizontalPadding: 6
+                horizontalPadding: Tokens.space.sm
                 labelSize: 12
                 highlighted: ThemeService.configuredMode === modelData
                 checkable: true
@@ -43,17 +43,17 @@ ColumnLayout {
     }
 
     Text {
-        Layout.topMargin: Theme.spacing
+        Layout.topMargin: Tokens.space.base
         text: "テーマ"
-        color: Theme.textPrimary
-        font.family: Theme.fontFamily
-        font.bold: true
-        font.pixelSize: Theme.fontSizeBody
+        color: Colors.content.primary
+        font.family: Tokens.font.family.ui
+        font.weight: Tokens.font.weight.bold
+        font.pixelSize: Tokens.font.size.body
     }
 
     Flow {
         Layout.fillWidth: true
-        spacing: Theme.spacingSmall
+        spacing: Tokens.space.sm
 
         Repeater {
             model: ThemeService.availablePalettes

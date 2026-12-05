@@ -14,112 +14,16 @@ QtObject {
             }))
     readonly property var availableModes: ["light", "dark", "auto"]
 
-    readonly property var fallbackPalette: ({
-            "light": {
-                "bg-primary": "#fcfaf6",
-                "bg-secondary": "#ffffff",
-                "bg-tertiary": "#f6f3ec",
-                "text-primary": "#24211c",
-                "text-secondary": "#615d54",
-                "border-primary": "#e8e4dd",
-                "accent": "#e3cfa5",
-                "success": "#258343",
-                "warn": "#9a5f1a",
-                "status/error": "#ba3e3c",
-                "info": "#346fb8",
-                "surface": "#fcfaf6",
-                "ink": "#252a32",
-                "muted": "#626975",
-                "border": "#b3b9c2",
-                "subtle": "#f5f6f8",
-                "hover": "#eceef1",
-                "pressed": "#dce0e5",
-                "focus": "#8b5b25",
-                "disabled": "#e7e9ed",
-                "disabled-ink": "#747b86",
-                "accent-hover": "#dcab72",
-                "accent-pressed": "#cc985d",
-                "error": "#af303a",
-                "error-hover": "#982832",
-                "error-pressed": "#7d2029",
-                "error-surface": "#fff3f3",
-                "mustard/50": "#faf5e6",
-                "mustard/200": "#f1dfa7",
-                "mustard/500": "#b99a43",
-                "mustard/800": "#725a19",
-                "canvas/warm": "#e9e4da",
-                "shadow": "#1f332914"
-            },
-            "dark": {
-                "bg-primary": "#16130b",
-                "bg-secondary": "#231f17",
-                "bg-tertiary": "#231f17",
-                "text-primary": "#eae1d4",
-                "text-secondary": "#cfc5b4",
-                "border-primary": "#4c4639",
-                "accent": "#785e26",
-                "success": "#aecfac",
-                "warn": "#ffc780",
-                "status/error": "#ffb4ab",
-                "info": "#a6c8ff",
-                "surface": "#16130b",
-                "ink": "#eae1d4",
-                "muted": "#cfc5b4",
-                "border": "#989080",
-                "subtle": "#2e2921",
-                "hover": "#393329",
-                "pressed": "#4c4639",
-                "focus": "#edca78",
-                "disabled": "#332e24",
-                "disabled-ink": "#ada392",
-                "accent-hover": "#876c30",
-                "accent-pressed": "#956f31",
-                "error": "#ffb4ab",
-                "error-hover": "#ff9b90",
-                "error-pressed": "#ff8579",
-                "error-surface": "#461d1b",
-                "mustard/50": "#211c10",
-                "mustard/200": "#594400",
-                "mustard/500": "#b99a43",
-                "mustard/800": "#e5c36c",
-                "canvas/warm": "#1f1b13",
-                "shadow": "#60000000"
-            }
-        })
-
-    readonly property var legacyColorKeys: ({
-            "bg-primary": "background",
-            "bg-secondary": "surface",
-            "bg-tertiary": "surfaceContainer",
-            "text-primary": "text",
-            "text-secondary": "textSecondary",
-            "border-primary": "outlineVariant",
-            "status/error": "danger",
-            "ink": "text",
-            "muted": "textSecondary",
-            "border": "outline",
-            "subtle": "surfaceContainer",
-            "hover": "surfaceContainerHigh",
-            "pressed": "surfaceVariant",
-            "focus": "primary",
-            "disabled": "surfaceVariant",
-            "disabled-ink": "textSecondary",
-            "accent-hover": "primaryContainer",
-            "accent-pressed": "primaryContainer",
-            "error": "danger",
-            "error-hover": "danger",
-            "error-pressed": "danger",
-            "mustard/50": "surfaceContainerLow",
-            "mustard/200": "primaryContainer",
-            "mustard/500": "accent",
-            "mustard/800": "primary",
-            "canvas/warm": "background"
+    readonly property var fallbackPalette: parsePalette(defaultPaletteFile.text())
+    property var paletteOverrides: null
+    readonly property var paletteData: ({
+            light: Object.assign({}, fallbackPalette.light, paletteOverrides?.light),
+            dark: Object.assign({}, fallbackPalette.dark, paletteOverrides?.dark)
         })
 
     property string configuredPalette: "kalumiru"
     property string configuredMode: "light"
     property var detectedPalettes: ["kalumiru"]
-    property var paletteData: fallbackPalette
     property bool loaded: false
     property bool paletteLoadFinished: false
     property bool modeLoadFinished: false
@@ -134,7 +38,7 @@ QtObject {
     }
     readonly property string currentMode: configuredMode === "auto" ? (clock.date.getHours() >= 18 || clock.date.getHours() < 6 ? "dark" : "light") : configuredMode === "dark" ? "dark" : "light"
     readonly property string currentName: currentPalette + "-" + currentMode
-    readonly property var current: paletteData[currentMode] ?? fallbackPalette[currentMode]
+    readonly property var current: paletteData[currentMode]
 
     readonly property FolderListModel paletteDirectory: FolderListModel {
         folder: Qt.resolvedUrl("../config/palettes")
@@ -150,6 +54,11 @@ QtObject {
         }
     }
 
+    readonly property FileView defaultPaletteFile: FileView {
+        path: Quickshell.shellPath("config/palettes/kalumiru.toml")
+        blockLoading: true
+    }
+
     readonly property FileView paletteFile: FileView {
         path: Quickshell.shellPath("config/palettes/" + root.currentPalette + ".toml")
         blockLoading: true
@@ -157,10 +66,7 @@ QtObject {
 
         onLoaded: root.loadPalette(text())
         onFileChanged: paletteReloadTimer.restart()
-        onLoadFailed: error => {
-            root.paletteData = root.fallbackPalette;
-            console.warn("Failed to load palette:", path, error);
-        }
+        onLoadFailed: error => console.warn("Failed to load palette:", path, error)
     }
 
     readonly property Timer paletteReloadTimer: Timer {
@@ -173,7 +79,10 @@ QtObject {
         paletteFile.reload();
     }
 
-    onCurrentPaletteChanged: paletteFile.reload()
+    onCurrentPaletteChanged: {
+        paletteOverrides = null;
+        paletteFile.reload();
+    }
 
     function hasPalette(name: string): bool {
         return detectedPalettes.includes(name);
@@ -191,8 +100,7 @@ QtObject {
             if (/^[a-z0-9][a-z0-9_-]*$/.test(name) && !names.includes(name))
                 names.push(name);
         }
-        if (names.length > 0)
-            detectedPalettes = names;
+        detectedPalettes = names.length > 0 ? names : ["kalumiru"];
     }
 
     function tomlValue(value: string): string {
@@ -245,45 +153,45 @@ QtObject {
         };
     }
 
-    function loadPalette(content: string): void {
-        const parsed = {
-            "light": {},
-            "dark": {}
-        };
-        let section = "";
-
-        for (const rawLine of content.split(/\r?\n/)) {
+    function parsePalette(content: string): var {
+        const colors = { light: {}, dark: {} };
+        let mode = "";
+        let group = "";
+        for (const [index, rawLine] of content.split(/\r?\n/).entries()) {
             const line = stripTomlComment(rawLine).trim();
-            const sectionMatch = line.match(/^\[([^\]]+)\]$/);
-            if (sectionMatch) {
-                section = sectionMatch[1].trim();
+            if (line === "")
+                continue;
+            const table = line.match(/^\[(light|dark)((?:\.[a-z][a-z0-9_]*)+)\]$/);
+            if (table) {
+                mode = table[1];
+                group = table[2].slice(1);
                 continue;
             }
-            if ((section !== "light" && section !== "dark") || line === "")
-                continue;
-            const assignment = line.match(/^(?:"([a-zA-Z0-9_/-]+)"|'([a-zA-Z0-9_/-]+)'|([a-zA-Z0-9_-]+))\s*=\s*(.+)$/);
-            if (!assignment)
-                continue;
-            const key = assignment[1] ?? assignment[2] ?? assignment[3];
-            const value = tomlValue(assignment[4]);
-            if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value))
-                parsed[section][key] = value;
-        }
 
-        paletteData = {
-            "light": resolveColors("light", parsed.light),
-            "dark": resolveColors("dark", parsed.dark)
-        };
+            const assignment = line.match(/^([a-z][a-z0-9_]*)\s*=\s*(["'])(#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{8})\2$/);
+            if (!mode || !assignment)
+                throw new Error("Invalid palette entry on line " + (index + 1));
+            const key = group + "." + assignment[1];
+            if (Object.prototype.hasOwnProperty.call(colors[mode], key))
+                throw new Error("Duplicate palette token: " + mode + "." + key);
+            colors[mode][key] = assignment[3];
+        }
+        return colors;
     }
 
-    function resolveColors(mode: string, colors: var): var {
-        const defaults = fallbackPalette[mode];
-        const resolved = {};
-        for (const key of Object.keys(defaults)) {
-            const oldKey = legacyColorKeys[key];
-            resolved[key] = colors[key] ?? (oldKey ? colors[oldKey] : undefined) ?? defaults[key];
+    function loadPalette(content: string): void {
+        try {
+            const colors = parsePalette(content);
+            for (const mode of ["light", "dark"]) {
+                for (const key of Object.keys(colors[mode])) {
+                    if (!Object.prototype.hasOwnProperty.call(fallbackPalette[mode], key))
+                        throw new Error("Unknown palette token: " + mode + "." + key);
+                }
+            }
+            paletteOverrides = colors;
+        } catch (error) {
+            console.warn("Failed to load palette:", paletteFile.path, error.message);
         }
-        return resolved;
     }
 
     function finishLoad(): void {

@@ -51,7 +51,7 @@ QtObject {
     }
 
     readonly property Timer delay: Timer {
-        interval: Theme.motionExit + 80
+        interval: Tokens.motion.exit + 80
         onTriggered: region.running = true
     }
 

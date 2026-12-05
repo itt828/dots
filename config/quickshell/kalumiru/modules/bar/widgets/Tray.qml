@@ -25,7 +25,7 @@ Flickable {
     Row {
         id: icons
 
-        spacing: 2
+        spacing: Tokens.space.xxs
 
         Repeater {
             id: trayItems
@@ -38,8 +38,8 @@ Flickable {
                 required property SystemTrayItem modelData
                 width: 34
                 height: 36
-                radius: root.itemCount === 1 ? width / 2 : 8
-                color: area.containsMouse || (contextMenu.visible && contextMenu.trayItem === modelData) ? Theme.hover : "transparent"
+                radius: root.itemCount === 1 ? width / 2 : Tokens.corner.md
+                color: area.containsMouse || (contextMenu.visible && contextMenu.trayItem === modelData) ? Colors.interaction.backgroundHover : "transparent"
 
                 Image {
                     anchors.centerIn: parent

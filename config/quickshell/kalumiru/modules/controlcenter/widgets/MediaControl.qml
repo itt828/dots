@@ -16,8 +16,8 @@ QsPanelCard {
     property bool compact: false
     readonly property bool playing: player?.playbackState === MprisPlaybackState.Playing
 
-    padding: compact ? 10 : 16
-    spacing: 5
+    padding: compact ? Tokens.space.base : Tokens.space.xl
+    spacing: Tokens.space.xs
 
     function duration(seconds: real): string {
         const elapsed = Math.max(0, Math.floor(seconds || 0));
@@ -26,13 +26,13 @@ QsPanelCard {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 6
+        spacing: Tokens.space.sm
 
         Rectangle {
             Layout.preferredWidth: 44
             Layout.preferredHeight: 44
-            radius: 8
-            color: Theme.mustard200
+            radius: Tokens.corner.md
+            color: Colors.surface.inset
             clip: true
             Image {
                 id: art
@@ -44,8 +44,8 @@ QsPanelCard {
             QsIcon {
                 anchors.centerIn: parent
                 icon: Icons.mediaMusic
-                size: 21
-                color: Theme.mustard800
+                size: Tokens.icon.md
+                color: Colors.content.primary
                 visible: art.status !== Image.Ready
             }
         }
@@ -53,23 +53,24 @@ QsPanelCard {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            spacing: 1
+            spacing: Tokens.space.xxs
             QsMarqueeText {
                 Layout.fillWidth: true
                 text: root.player?.trackTitle || "タイトルなし"
                 textFormat: Text.PlainText
-                color: Theme.ink
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeBody
-                font.weight: Font.Bold
+                color: Colors.content.primary
+                font.family: Tokens.font.family.ui
+                font.pixelSize: Tokens.font.size.body
+                font.weight: Tokens.font.weight.bold
             }
             QsMarqueeText {
+                font.weight: Tokens.font.weight.regular
                 Layout.fillWidth: true
                 text: [root.player?.trackArtist || root.player?.identity, root.outputLabel].filter(value => value).join(" · ")
                 textFormat: Text.PlainText
-                color: Theme.muted
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
+                color: Colors.content.secondary
+                font.family: Tokens.font.family.ui
+                font.pixelSize: Tokens.font.size.label
             }
         }
 
@@ -114,7 +115,7 @@ QsPanelCard {
     RowLayout {
         Layout.fillWidth: true
         visible: (root.player?.lengthSupported ?? false) && (root.player?.positionSupported ?? false)
-        spacing: 6
+        spacing: Tokens.space.sm
 
         QsSectionLabel {
             text: root.duration(root.player?.position ?? 0)

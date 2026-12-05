@@ -16,34 +16,37 @@ Rectangle {
             searchInput.forceActiveFocus();
     }
 
-    radius: Theme.radius
-    color: Theme.bgSecondary
-    border.color: searchInput.activeFocus ? Theme.mustard800 : Theme.border
-    border.width: 1
+    radius: Tokens.corner.md
+    color: Colors.surface.control
+    border.color: searchInput.activeFocus ? Colors.focus.ring : Colors.border.control
+    border.width: searchInput.activeFocus ? Tokens.stroke.focus : Tokens.stroke.border
     Behavior on border.color {
         QsColorAnimation {}
     }
 
     RowLayout {
+        id: inputRow
+
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        anchors.margins: Tokens.space.lg
+        spacing: Tokens.space.base
         QsIcon {
             icon: Icons.search
-            size: 20
-            color: Theme.textSecondary
+            size: Tokens.icon.md
+            color: Colors.content.secondary
         }
         TextInput {
             id: searchInput
 
+            font.weight: Tokens.font.weight.regular
             Layout.fillWidth: true
             Layout.fillHeight: true
             verticalAlignment: TextInput.AlignVCenter
-            color: Theme.textPrimary
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeBody
-            selectionColor: Theme.mustard800
-            selectedTextColor: Theme.surface
+            color: Colors.content.primary
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.body
+            selectionColor: Colors.selection.text.background
+            selectedTextColor: Colors.selection.text.foreground
             text: root.session.query
             focus: true
             Window.onActiveChanged: if (Window.active)
@@ -74,16 +77,17 @@ Rectangle {
         }
     }
     Text {
+        font.weight: Tokens.font.weight.regular
         anchors {
             left: parent.left
-            leftMargin: 45
+            leftMargin: inputRow.x + searchInput.x
             verticalCenter: parent.verticalCenter
         }
         visible: searchInput.text.length === 0
         text: root.placeholder
-        color: Theme.textSecondary
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeBody
+        color: Colors.content.secondary
+        font.family: Tokens.font.family.ui
+        font.pixelSize: Tokens.font.size.body
         z: 1
     }
 }

@@ -7,21 +7,21 @@ ColumnLayout {
     id: root
 
     required property var controlCenterService
-    spacing: 10
+    spacing: Tokens.space.base
 
     Text {
-        font.family: Theme.fontFamily
+        font.family: Tokens.font.family.ui
         text: "ツール"
-        color: Theme.textPrimary
-        font.bold: true
-        font.pointSize: 12
+        color: Colors.content.primary
+        font.weight: Tokens.font.weight.bold
+        font.pixelSize: Tokens.font.size.subtitle
     }
 
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: toolContent.implicitHeight + 24
-        radius: 8
-        color: Theme.surface
+        radius: Tokens.corner.md
+        color: Colors.surface.panel
 
         RowLayout {
             id: toolContent
@@ -29,53 +29,56 @@ ColumnLayout {
                 left: parent.left
                 right: parent.right
                 verticalCenter: parent.verticalCenter
-                margins: 12
+                margins: Tokens.space.lg
             }
-            spacing: 12
+            spacing: Tokens.space.lg
 
             Rectangle {
                 Layout.preferredWidth: 42
                 Layout.preferredHeight: 42
-                radius: 8
-                color: Theme.mustard200
+                radius: Tokens.corner.md
+                color: Colors.status.info.background
 
                 Text {
-                    font.family: Theme.fontFamily
+                    font.family: Tokens.font.family.ui
                     anchors.centerIn: parent
                     text: "QR"
-                    color: Theme.accent
-                    font.bold: true
-                    font.pointSize: 10
+                    color: Colors.status.info.foreground
+                    font.weight: Tokens.font.weight.bold
+                    font.pixelSize: Tokens.font.size.body
                 }
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 3
+                spacing: Tokens.space.xs
 
                 Text {
-                    font.family: Theme.fontFamily
+                    font.pixelSize: Tokens.font.size.body
+                    font.family: Tokens.font.family.ui
                     Layout.fillWidth: true
                     text: "QRコードを範囲から読み取る"
-                    color: Theme.textPrimary
-                    font.bold: true
+                    color: Colors.content.primary
+                    font.weight: Tokens.font.weight.bold
                 }
 
                 Text {
-                    font.family: Theme.fontFamily
+                    font.weight: Tokens.font.weight.regular
+                    font.family: Tokens.font.family.ui
                     Layout.fillWidth: true
                     text: root.controlCenterService.qrStatus
-                    color: root.controlCenterService.qrBusy ? Theme.accent : Theme.textSecondary
-                    font.pointSize: 9
+                    color: root.controlCenterService.qrBusy ? Colors.status.info.foreground : Colors.content.secondary
+                    font.pixelSize: Tokens.font.size.label
                     wrapMode: Text.Wrap
                 }
             }
 
             Text {
-                font.family: Theme.fontFamily
+                font.pixelSize: Tokens.font.size.body
+                font.family: Tokens.font.family.ui
                 text: root.controlCenterService.qrBusy ? "…" : "実行"
-                color: root.controlCenterService.qrBusy ? "#90a4ae" : Theme.accent
-                font.bold: true
+                color: root.controlCenterService.qrBusy ? Colors.content.disabled : Colors.status.info.foreground
+                font.weight: Tokens.font.weight.bold
             }
         }
 
@@ -94,11 +97,12 @@ ColumnLayout {
     }
 
     Text {
-        font.family: Theme.fontFamily
+        font.weight: Tokens.font.weight.regular
+        font.family: Tokens.font.family.ui
         Layout.fillWidth: true
         text: "範囲・色の選択をキャンセルするには Esc キーを押します。"
-        color: Theme.textSecondary
-        font.pointSize: 9
+        color: Colors.content.secondary
+        font.pixelSize: Tokens.font.size.label
         wrapMode: Text.Wrap
     }
 

@@ -14,7 +14,7 @@ Rectangle {
     scale: area.pressed ? 0.94 : 1
     Behavior on scale {
         QsNumberAnimation {
-            duration: Theme.motionFast
+            duration: Tokens.motion.fast
         }
     }
 
@@ -41,7 +41,7 @@ Rectangle {
         hovered: statusHover.hovered
         anchors.centerIn: parent
         icon: isMuted ? Icons.microphoneSlash : Icons.microphone
-        color: isMuted ? Theme.error : Theme.textPrimary
+        color: isMuted ? Colors.content.secondary : Colors.content.primary
     }
 
     MouseArea {

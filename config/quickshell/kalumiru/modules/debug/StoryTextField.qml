@@ -13,7 +13,7 @@ ColumnLayout {
     signal textEdited(string value)
 
     Layout.fillWidth: true
-    spacing: 4
+    spacing: Tokens.space.xs
 
     QsSectionLabel {
         text: root.label
@@ -22,24 +22,25 @@ ColumnLayout {
     Controls.TextField {
         id: field
 
+        font.weight: Tokens.font.weight.regular
         Layout.fillWidth: true
         Layout.minimumWidth: 0
         implicitHeight: 34
-        leftPadding: 9
-        rightPadding: 9
-        color: Theme.ink
-        selectionColor: Theme.accent
-        selectedTextColor: Theme.ink
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeBody
+        leftPadding: Tokens.space.md
+        rightPadding: Tokens.space.md
+        color: Colors.content.primary
+        selectionColor: Colors.selection.text.background
+        selectedTextColor: Colors.selection.text.foreground
+        font.family: Tokens.font.family.ui
+        font.pixelSize: Tokens.font.size.body
         Accessible.name: root.label
         onTextEdited: root.textEdited(text)
 
         background: Rectangle {
-            radius: Theme.radiusSmall
-            color: Theme.bgPrimary
-            border.color: field.activeFocus ? Theme.focus : Theme.borderPrimary
-            border.width: field.activeFocus ? 2 : 1
+            radius: Tokens.corner.sm
+            color: Colors.surface.panel
+            border.color: field.activeFocus ? Colors.focus.ring : Colors.border.subtle
+            border.width: field.activeFocus ? Tokens.stroke.focus : Tokens.stroke.border
         }
     }
 }

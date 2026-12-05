@@ -54,15 +54,15 @@ QsPopupSurface {
     }
     anchors {
         top: parent.top
-        topMargin: Theme.belowBar + 42
+        topMargin: Tokens.layout.panelTop + Tokens.space.xxl + Tokens.space.xl
         horizontalCenter: parent.horizontalCenter
     }
     width: Math.min(664, screenWidth - 32)
     height: Math.max(1, Math.min(screenHeight - anchors.topMargin - 24, content.implicitHeight + 2 * content.anchors.margins))
-    radius: Theme.radiusLarge
-    color: Theme.surface
-    border.color: Theme.glassOutline
-    border.width: 1
+    radius: Tokens.corner.xxl
+    color: Colors.surface.floating
+    border.color: Colors.withAlpha(Colors.border.subtle, Tokens.material.floatingBorderOpacity)
+    border.width: Tokens.stroke.border
     clip: true
 
     MouseArea {
@@ -75,8 +75,8 @@ QsPopupSurface {
         id: content
 
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 10
+        anchors.margins: Tokens.space.lg
+        spacing: Tokens.space.base
 
         SearchInput {
             id: searchInput
@@ -125,10 +125,11 @@ QsPopupSurface {
                 Layout.fillWidth: true
             }
             Text {
+                font.weight: Tokens.font.weight.regular
                 text: root.footerActionText
-                color: Theme.mustard800
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
+                color: Colors.content.secondary
+                font.family: Tokens.font.family.ui
+                font.pixelSize: Tokens.font.size.label
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor

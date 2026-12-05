@@ -5,13 +5,13 @@ Rectangle {
     property bool hovered: false
 
     anchors.fill: parent
-    radius: 8
-    color: Theme.hover
+    radius: Tokens.corner.md
+    color: Colors.interaction.backgroundHover
     opacity: hovered ? 1 : 0
 
     Behavior on opacity {
         QsNumberAnimation {
-            duration: Theme.motionFast
+            duration: Tokens.motion.fast
         }
     }
 }

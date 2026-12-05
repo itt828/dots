@@ -53,8 +53,8 @@ Scope {
 
             QsPopupSurface {
                 id: menuContent
-                readonly property int inset: Theme.barOuterMargin
-                readonly property real lowerY: Math.max(Theme.barHeight + inset, PowerService.lowerAnchor.y + inset)
+                readonly property int inset: Tokens.layout.barInset
+                readonly property real lowerY: Math.max(Tokens.layout.barHeight + inset, PowerService.lowerAnchor.y + inset)
                 readonly property bool opensAbove: lowerY + height + inset > powerMenuWindow.modelData.height
 
                 shown: PowerService.visible && PowerService.outputName === powerMenuWindow.modelData.name
@@ -68,10 +68,10 @@ Scope {
                 focus: shown
                 Keys.onEscapePressed: PowerService.visible = false
 
-                color: Theme.glassPopup
-                radius: 12
-                border.color: Theme.glassOutline
-                border.width: 1
+                color: Colors.withAlpha(Colors.surface.floating, Tokens.material.floatingOpacity)
+                radius: Tokens.corner.lg
+                border.color: Colors.withAlpha(Colors.border.subtle, Tokens.material.floatingBorderOpacity)
+                border.width: Tokens.stroke.border
 
                 MouseArea {
                     anchors.fill: parent
@@ -81,8 +81,8 @@ Scope {
                 ColumnLayout {
                     id: contentCol
                     anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 2
+                    anchors.margins: Tokens.space.base
+                    spacing: Tokens.space.xxs
 
                     QsPowerOption {
                         text: "Lock"

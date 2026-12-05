@@ -11,51 +11,52 @@ RowLayout {
     default property alias actions: trailing.data
 
     Layout.fillWidth: true
-    spacing: 9
+    spacing: Tokens.space.md
 
     Rectangle {
         Layout.preferredWidth: 34
         Layout.preferredHeight: 34
-        radius: 9
-        color: Theme.bgTertiary
+        radius: Tokens.corner.md
+        color: Colors.surface.inset
         visible: root.icon !== ""
 
         QsIcon {
             anchors.centerIn: parent
             icon: root.icon
-            size: 18
-            color: Theme.mustard800
+            size: Tokens.icon.md
+            color: Colors.content.primary
         }
     }
 
     ColumnLayout {
         Layout.fillWidth: true
         Layout.minimumWidth: 0
-        spacing: 2
+        spacing: Tokens.space.xxs
 
         QsMarqueeText {
             Layout.fillWidth: true
             text: root.title
             textFormat: Text.PlainText
-            color: Theme.ink
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeBody
-            font.weight: Font.DemiBold
+            color: Colors.content.primary
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.body
+            font.weight: Tokens.font.weight.semibold
         }
         QsMarqueeText {
+            font.weight: Tokens.font.weight.regular
             visible: root.subtitle !== ""
             Layout.fillWidth: true
             text: root.subtitle
             textFormat: Text.PlainText
-            color: Theme.muted
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall
+            color: Colors.content.secondary
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.label
         }
     }
 
     RowLayout {
         id: trailing
-        spacing: 6
+        spacing: Tokens.space.sm
         visible: children.length > 0
     }
 }

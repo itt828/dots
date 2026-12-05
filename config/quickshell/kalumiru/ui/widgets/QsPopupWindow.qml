@@ -17,7 +17,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     BackgroundEffect.blurRegion: Region {
         item: root.popupSurface.blurActive ? root.popupSurface : null
-        radius: Theme.radiusLarge
+        radius: Tokens.corner.xxl
     }
     anchors {
         top: true

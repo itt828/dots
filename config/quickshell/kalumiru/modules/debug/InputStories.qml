@@ -2,14 +2,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.ui.widgets
+import qs.ui.theme
 
 QsPanelCard {
     id: root
 
     property real level: 0.55
 
-    padding: 14
-    spacing: 12
+    padding: Tokens.space.lg
+    spacing: Tokens.space.lg
 
     component SwitchSample: RowLayout {
         id: sample
@@ -34,7 +35,7 @@ QsPanelCard {
 
     Flow {
         Layout.fillWidth: true
-        spacing: 14
+        spacing: Tokens.space.lg
 
         SwitchSample {
             label: "オンから"
@@ -58,7 +59,7 @@ QsPanelCard {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 10
+        spacing: Tokens.space.base
 
         QsSlider {
             Layout.fillWidth: true
@@ -107,7 +108,7 @@ QsPanelCard {
 
     Flow {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         QsChoice {
             model: choices

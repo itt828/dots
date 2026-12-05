@@ -46,10 +46,10 @@ Flickable {
         Layout.minimumWidth: 0
         implicitWidth: 180
         implicitHeight: 62
-        radius: 13
-        color: checked ? Theme.mustard200 : Theme.bgSecondary
-        border.color: activeFocus ? Theme.focus : Theme.borderPrimary
-        border.width: activeFocus ? 2 : 1
+        radius: Tokens.corner.lg
+        color: checked ? Colors.selection.item.background : Colors.surface.control
+        border.color: activeFocus ? Colors.focus.ring : checked ? Colors.selection.item.indicator : Colors.border.subtle
+        border.width: activeFocus ? Tokens.stroke.focus : Tokens.stroke.border
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: label
@@ -61,14 +61,14 @@ Flickable {
         QsHoverBackground {
             anchors.margins: tile.border.width
             hovered: area.containsMouse
-            radius: tile.radius - 1
-            color: Theme.withAlpha(Theme.ink, 0.06)
+            radius: tile.radius - tile.border.width
+            color: Colors.withAlpha(Colors.content.primary, 0.06)
         }
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 9
-            spacing: 9
+            anchors.margins: Tokens.space.md
+            spacing: Tokens.space.md
 
             QsDetailRow {
                 Layout.fillWidth: true
@@ -78,8 +78,8 @@ Flickable {
             }
             QsIcon {
                 icon: Icons.caretRight
-                size: 18
-                color: Theme.muted
+                size: Tokens.icon.md
+                color: Colors.content.secondary
             }
         }
 
@@ -102,13 +102,13 @@ Flickable {
         signal toggled
 
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         QsIcon {
             visible: !level.canToggle
             icon: level.icon
-            size: 23
-            color: Theme.mustard800
+            size: Tokens.icon.lg
+            color: Colors.content.primary
         }
         QsButton {
             visible: level.canToggle
@@ -135,25 +135,26 @@ Flickable {
             }
         }
         Text {
+            font.weight: Tokens.font.weight.regular
             Layout.preferredWidth: 39
             horizontalAlignment: Text.AlignRight
             text: level.enabled ? Math.round(level.value * 100) + "%" : "—"
-            color: Theme.muted
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall
+            color: Colors.content.secondary
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.label
         }
     }
 
     ColumnLayout {
         id: content
         width: root.width
-        spacing: 10
+        spacing: Tokens.space.base
 
         GridLayout {
             Layout.fillWidth: true
-            columns: root.width >= 330 ? 2 : 1
-            columnSpacing: 8
-            rowSpacing: 8
+            columns: root.width >= 330 ? Tokens.stroke.focus : Tokens.stroke.border
+            columnSpacing: Tokens.space.md
+            rowSpacing: Tokens.space.md
 
             QuickTile {
                 label: "Wi-Fi"
@@ -216,21 +217,21 @@ Flickable {
         GridLayout {
             Layout.fillWidth: true
             columns: root.width < 400 ? 2 : 4
-            columnSpacing: 6
-            rowSpacing: 6
+            columnSpacing: Tokens.space.sm
+            rowSpacing: Tokens.space.sm
 
             QsButton {
                 Layout.fillWidth: true
                 text: "スクショ"
                 labelSize: 11
-                horizontalPadding: 6
+                horizontalPadding: Tokens.space.sm
                 onClicked: ControlCenterService.screenshot()
             }
             QsButton {
                 Layout.fillWidth: true
                 text: RecorderService.recording ? "録画を停止" : "画面録画"
                 labelSize: 11
-                horizontalPadding: 6
+                horizontalPadding: Tokens.space.sm
                 enabled: RecorderService.recording || !RecorderService.busy
                 onClicked: RecorderService.toggle(root.outputName)
             }
@@ -238,36 +239,37 @@ Flickable {
                 Layout.fillWidth: true
                 text: "コピー履歴"
                 labelSize: 11
-                horizontalPadding: 6
+                horizontalPadding: Tokens.space.sm
                 onClicked: ClipboardHistoryService.openOnOutput(root.outputName, "")
             }
             QsButton {
                 Layout.fillWidth: true
                 text: "集中タイマー"
                 labelSize: 11
-                horizontalPadding: 6
+                horizontalPadding: Tokens.space.sm
                 onClicked: root.openPage(3)
             }
         }
 
         QsMarqueeText {
+            font.weight: Tokens.font.weight.regular
             Layout.fillWidth: true
             visible: RecorderService.status !== ""
             text: RecorderService.status
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.muted
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.label
+            color: Colors.content.secondary
         }
 
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: 1
-            color: Theme.borderPrimary
+            color: Colors.border.subtle
         }
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 5
+            spacing: Tokens.space.xs
 
             QsIconLabel {
                 visible: root.battery?.isPresent ?? false

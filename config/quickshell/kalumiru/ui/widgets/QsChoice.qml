@@ -9,33 +9,33 @@ Controls.ComboBox {
     implicitWidth: 120
     implicitHeight: 32
     hoverEnabled: true
-    font.family: Theme.fontFamily
-    font.pixelSize: Theme.fontSizeSmall
-    leftPadding: 8
-    rightPadding: 26
-    topPadding: 3
-    bottomPadding: 3
+    font.family: Tokens.font.family.ui
+    font.pixelSize: Tokens.font.size.label
+    leftPadding: Tokens.space.md
+    rightPadding: Tokens.space.xxl
+    topPadding: Tokens.space.xs
+    bottomPadding: Tokens.space.xs
     onEnabledChanged: if (!enabled && popup.visible)
         popup.close()
 
     background: Rectangle {
-        color: root.hovered ? Theme.hover : Theme.bgTertiary
-        radius: 7
-        border.color: root.activeFocus ? Theme.focus : Theme.borderPrimary
-        border.width: root.activeFocus ? 2 : 1
+        color: !root.enabled ? Colors.interaction.backgroundDisabled : root.pressed ? Colors.interaction.backgroundPressed : root.hovered ? Colors.interaction.backgroundHover : Colors.surface.control
+        radius: Tokens.corner.sm
+        border.color: root.activeFocus ? Colors.focus.ring : Colors.border.control
+        border.width: root.activeFocus ? Tokens.stroke.focus : Tokens.stroke.border
     }
 
     contentItem: QsMarqueeText {
         text: root.displayText
         font: root.font
-        color: root.enabled ? Theme.ink : Theme.disabledInk
+        color: root.enabled ? Colors.content.primary : Colors.content.disabled
         hovered: root.hovered && !root.popup.visible
     }
 
     indicator: QsIcon {
         icon: Icons.caretDown
-        size: 12
-        color: Theme.muted
+        size: Tokens.icon.xxs
+        color: Colors.content.secondary
         x: root.width - width - 7
         y: Math.round((root.height - height) / 2)
     }
@@ -50,18 +50,20 @@ Controls.ComboBox {
         hoverEnabled: true
         highlighted: root.highlightedIndex === index
         text: root.textAt(index)
-        horizontalPadding: 8
-        verticalPadding: 4
+        horizontalPadding: Tokens.space.md
+        verticalPadding: Tokens.space.xs
 
         background: Rectangle {
-            radius: 5
-            color: option.highlighted || option.hovered ? Theme.hover : option.index === root.currentIndex ? Theme.mustard200 : Theme.bgSecondary
+            radius: Tokens.corner.sm
+            color: option.index === root.currentIndex ? Colors.selection.item.background : option.highlighted || option.hovered ? Colors.interaction.backgroundHover : "transparent"
+            border.width: option.index === root.currentIndex ? Tokens.stroke.border : 0
+            border.color: Colors.selection.item.indicator
         }
 
         contentItem: QsMarqueeText {
             text: option.text
             font: root.font
-            color: Theme.ink
+            color: option.index === root.currentIndex ? Colors.selection.item.foreground : Colors.content.primary
             hovered: option.hovered
         }
     }
@@ -70,13 +72,13 @@ Controls.ComboBox {
         y: root.height + 3
         width: root.width
         height: Math.min(224, choices.contentHeight + padding * 2)
-        padding: 3
-        margins: 8
+        padding: Tokens.space.xs
+        margins: Tokens.space.md
 
         background: Rectangle {
-            radius: 7
-            color: Theme.bgSecondary
-            border.color: Theme.borderPrimary
+            radius: Tokens.corner.sm
+            color: Colors.surface.floating
+            border.color: Colors.border.subtle
         }
 
         contentItem: ListView {

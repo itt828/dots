@@ -25,22 +25,21 @@ Item {
         radius: background.radius
     }
 
-    implicitHeight: Theme.barPillHeight
+    implicitHeight: Tokens.layout.barContentHeight
 
     QsWindowShadow {
         surface: background
-        blur: 9
-        offset: Qt.vector2d(0, 3)
+        preset: Tokens.shadow.bar
     }
 
     Rectangle {
         id: background
 
         anchors.fill: parent
-        color: Theme.surface
-        radius: Math.min(Theme.barRadius, width / 2)
-        border.color: Theme.borderPrimary
-        border.width: 1
+        color: Colors.surface.panel
+        radius: Math.min(Tokens.layout.barContentHeight / 2, width / 2)
+        border.color: Colors.border.subtle
+        border.width: Tokens.stroke.border
 
         Behavior on color {
             QsColorAnimation {}

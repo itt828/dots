@@ -14,7 +14,7 @@ QsPopupSurface {
     property var notification
     property bool isPopup: true
     animated: isPopup
-    entryX: Theme.toastSlide
+    entryX: Tokens.motion.toastSlide
     entryY: -4
     closedScale: 0.975
 
@@ -49,10 +49,10 @@ QsPopupSurface {
     width: 300
     implicitHeight: Math.min(content.implicitHeight + 28, 440)
     height: implicitHeight
-    color: isPopup ? Theme.surface : Theme.bgTertiary
-    radius: 16
-    border.color: Theme.glassOutline
-    border.width: 1
+    color: isPopup ? Colors.surface.floating : Colors.surface.inset
+    radius: Tokens.corner.xl
+    border.color: Colors.withAlpha(Colors.border.subtle, Tokens.material.floatingBorderOpacity)
+    border.width: Tokens.stroke.border
     clip: true
 
     signal closed
@@ -86,19 +86,19 @@ QsPopupSurface {
     ColumnLayout {
         id: content
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 8
+        anchors.margins: Tokens.space.lg
+        spacing: Tokens.space.md
         RowLayout {
             id: layout
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 10
+            spacing: Tokens.space.base
 
             Rectangle {
                 Layout.alignment: Qt.AlignTop
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                radius: 8
+                radius: Tokens.corner.md
                 color: "transparent"
 
                 Image {
@@ -113,8 +113,8 @@ QsPopupSurface {
                 QsIcon {
                     anchors.centerIn: parent
                     icon: Icons.bell
-                    size: 26
-                    color: Theme.mustard800
+                    size: Tokens.icon.lg
+                    color: Colors.status.info.foreground
                     visible: iconImage.status == Image.Error || iconImage.source == "" || iconImage.status == Image.Null
                 }
             }
@@ -122,16 +122,17 @@ QsPopupSurface {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
-                spacing: 2
+                spacing: Tokens.space.xxs
 
                 RowLayout {
                     Layout.fillWidth: true
                     Text {
-                        color: Theme.textPrimary
+                        font.weight: Tokens.font.weight.regular
+                        color: Colors.content.primary
                         textFormat: Text.PlainText
-                        font.family: Theme.fontFamily
+                        font.family: Tokens.font.family.ui
                         text: root.appName
-                        font.pixelSize: 10
+                        font.pixelSize: Tokens.font.size.caption
                         opacity: 0.7
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
@@ -150,21 +151,22 @@ QsPopupSurface {
                 }
 
                 QsMarqueeText {
-                    color: Theme.textPrimary
+                    color: Colors.content.primary
                     textFormat: Text.PlainText
-                    font.family: Theme.fontFamily
+                    font.family: Tokens.font.family.ui
                     text: root.summary
-                    font.bold: true
-                    font.pixelSize: 13
+                    font.weight: Tokens.font.weight.bold
+                    font.pixelSize: Tokens.font.size.body
                     Layout.fillWidth: true
                 }
 
                 QsMarqueeText {
-                    color: Theme.textPrimary
+                    font.weight: Tokens.font.weight.regular
+                    color: Colors.content.primary
                     textFormat: Text.PlainText
-                    font.family: Theme.fontFamily
+                    font.family: Tokens.font.family.ui
                     text: root.body
-                    font.pixelSize: 12
+                    font.pixelSize: Tokens.font.size.label
                     wrapMode: Text.Wrap
                     maximumLineCount: root.isPopup ? 4 : 12
                     Layout.fillWidth: true
@@ -176,7 +178,7 @@ QsPopupSurface {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: implicitHeight
-                    spacing: 6
+                    spacing: Tokens.space.sm
                     Repeater {
                         model: root.notification ? root.notification.actions : []
                         delegate: QsButton {
@@ -195,8 +197,8 @@ QsPopupSurface {
                     visible: root.imageSource != ""
                     Layout.fillWidth: true
                     Layout.preferredHeight: 120
-                    Layout.topMargin: 5
-                    radius: 4
+                    Layout.topMargin: Tokens.space.xs
+                    radius: Tokens.corner.sm
                     clip: true
                     color: "transparent"
 
@@ -214,7 +216,7 @@ QsPopupSurface {
             Layout.fillWidth: true
             to: root.duration
             value: root.remaining
-            animationDuration: Theme.motionEnabled && !root.paused ? countdown.interval : 0
+            animationDuration: Tokens.motion.enabled && !root.paused ? countdown.interval : 0
             animationEasing: Easing.Linear
             opacity: root.paused ? 0.65 : 1
             Accessible.role: Accessible.ProgressBar

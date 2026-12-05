@@ -16,7 +16,7 @@ FloatingWindow {
 
     title: "kalumiru UI ギャラリー"
     visible: false
-    color: Theme.bgPrimary
+    color: Colors.surface.panel
     implicitWidth: 800
     implicitHeight: 620
     minimumSize: Qt.size(500, 320)
@@ -47,21 +47,21 @@ FloatingWindow {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 14
+        anchors.margins: Tokens.space.xl
+        spacing: Tokens.space.lg
 
         RowLayout {
             Layout.fillWidth: true
 
             ColumnLayout {
-                spacing: 4
+                spacing: Tokens.space.xs
 
                 Text {
                     text: "コンポーネントギャラリー"
-                    color: Theme.textPrimary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 24
-                    font.bold: true
+                    color: Colors.content.primary
+                    font.family: Tokens.font.family.ui
+                    font.pixelSize: Tokens.font.size.display
+                    font.weight: Tokens.font.weight.bold
                 }
 
                 QsSectionLabel {
@@ -82,7 +82,7 @@ FloatingWindow {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 14
+            spacing: Tokens.space.lg
 
             Flickable {
                 id: navigation
@@ -103,7 +103,7 @@ FloatingWindow {
                     id: categories
 
                     width: navigation.width
-                    spacing: 3
+                    spacing: Tokens.space.xs
 
                     Repeater {
                         model: ["すべての部品", "ボタン", "入力", "表示", "ワークスペース", "メディア", "通知", "トークン"]
@@ -147,7 +147,7 @@ FloatingWindow {
                     id: stories
 
                     width: Math.max(0, gallery.width - 12)
-                    spacing: 12
+                    spacing: Tokens.space.lg
 
                     ButtonStories {
                         visible: root.category === 0 || root.category === 1

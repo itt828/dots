@@ -37,15 +37,15 @@ Rectangle {
         return entries;
     }
 
-    color: Theme.bgTertiary
-    radius: 11
+    color: Colors.surface.inset
+    radius: Tokens.corner.lg
     visible: displayEntries.length > 0
     implicitWidth: workspaceRow.implicitWidth + 8
     implicitHeight: buttonHeight + 8
 
     Flickable {
         anchors.fill: parent
-        anchors.margins: 4
+        anchors.margins: Tokens.space.xs
         clip: true
         contentWidth: workspaceRow.implicitWidth
         contentHeight: height
@@ -57,7 +57,7 @@ Rectangle {
             id: workspaceRow
 
             height: parent.height
-            spacing: 2
+            spacing: Tokens.space.xxs
 
             Repeater {
                 model: root.displayEntries.length
@@ -94,7 +94,7 @@ Rectangle {
 
                     QsHoverBackground {
                         hovered: !entry.divider && area.containsMouse
-                        anchors.margins: 1
+                        anchors.margins: Tokens.space.xxs
                         radius: height / 2
                     }
 
@@ -103,9 +103,9 @@ Rectangle {
                         width: entry.divider ? 1 : Math.max(root.dotSize, entry.width - root.buttonWidth + root.dotSize)
                         height: entry.divider ? 16 : root.dotSize
                         radius: entry.divider ? 0 : height / 2
-                        color: entry.divider ? Theme.borderPrimary : entry.selected ? Theme.mustard800 : "transparent"
-                        border.width: entry.divider ? 0 : entry.activeFocus ? 2 : entry.selected ? 0 : 1
-                        border.color: entry.activeFocus ? Theme.focus : entry.urgent ? Theme.error : Theme.muted
+                        color: entry.divider ? Colors.border.subtle : entry.selected ? Colors.selection.item.indicator : "transparent"
+                        border.width: entry.divider ? 0 : entry.activeFocus ? Tokens.stroke.focus : entry.selected ? 0 : Tokens.stroke.border
+                        border.color: entry.activeFocus ? Colors.focus.ring : entry.urgent ? Colors.status.error.foreground : Colors.content.secondary
                     }
 
                     MouseArea {

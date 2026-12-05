@@ -11,8 +11,8 @@ Rectangle {
     Layout.fillHeight: true
     Layout.minimumHeight: 60
     color: "transparent"
-    radius: 14
-    border.color: Theme.border
+    radius: Tokens.corner.lg
+    border.color: Colors.border.control
     border.width: 0
     clip: true
 
@@ -21,16 +21,16 @@ Rectangle {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 0
-        spacing: Theme.spacing
+        spacing: Tokens.space.base
 
         RowLayout {
             Layout.fillWidth: true
             Text {
-                font.family: Theme.fontFamily
+                font.family: Tokens.font.family.ui
                 text: "履歴  ·  " + root.notificationService.history.count
-                color: Theme.textPrimary
-                font.pixelSize: 16
-                font.weight: Font.DemiBold
+                color: Colors.content.primary
+                font.pixelSize: Tokens.font.size.subtitle
+                font.weight: Tokens.font.weight.semibold
                 Layout.fillWidth: true
             }
             QsButton {
@@ -45,7 +45,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 8
+            spacing: Tokens.space.md
             model: root.notificationService.history
             add: Transition {
                 QsNumberAnimation {
@@ -58,7 +58,7 @@ Rectangle {
                 QsNumberAnimation {
                     property: "opacity"
                     to: 0
-                    duration: Theme.motionExit
+                    duration: Tokens.motion.exit
                 }
             }
             displaced: Transition {
@@ -84,11 +84,13 @@ Rectangle {
             }
 
             Text {
-                font.family: Theme.fontFamily
+                font.pixelSize: Tokens.font.size.body
+                font.weight: Tokens.font.weight.regular
+                font.family: Tokens.font.family.ui
                 anchors.centerIn: parent
                 text: "新しい通知はありません"
                 visible: list.count === 0
-                color: Theme.textSecondary
+                color: Colors.content.secondary
             }
         }
     }

@@ -15,7 +15,7 @@ Pill {
     signal trackActivated(string busName)
     readonly property bool playing: player?.playbackState === MprisPlaybackState.Playing
 
-    readonly property int horizontalPadding: 9
+    readonly property int horizontalPadding: Tokens.space.md
     readonly property bool presenting: mediaEnabled && player !== null && availableWidth >= 152
     readonly property int fullWidth: Math.max(152, Math.min(324, availableWidth))
     readonly property string trackTitle: player?.trackTitle ?? ""
@@ -34,7 +34,7 @@ Pill {
     function updateTrack(): void {
         if (!trackTitle)
             return;
-        if (Theme.motionEnabled && reveal >= 0.95 && displayedTitle && (displayedTitle !== trackTitle || displayedArtist !== trackArtist)) {
+        if (Tokens.motion.enabled && reveal >= 0.95 && displayedTitle && (displayedTitle !== trackTitle || displayedArtist !== trackArtist)) {
             trackMotion.stop();
             trackReveal = 0;
             trackMotion.start();
@@ -47,14 +47,14 @@ Pill {
     function updateReveal(): void {
         const end = presenting ? 1 : 0;
         capsuleMotion.stop();
-        if (!Theme.motionEnabled || reveal === end) {
+        if (!Tokens.motion.enabled || reveal === end) {
             reveal = end;
             return;
         }
 
         capsuleMotion.from = reveal;
         capsuleMotion.to = end;
-        capsuleMotion.duration = presenting ? Theme.motionEnter : Theme.motionExit;
+        capsuleMotion.duration = presenting ? Tokens.motion.enter : Tokens.motion.exit;
         capsuleMotion.easing.type = presenting ? Easing.OutCubic : Easing.InCubic;
         capsuleMotion.start();
     }
@@ -69,9 +69,9 @@ Pill {
     onTrackArtChanged: Qt.callLater(updateTrack)
 
     Connections {
-        target: Theme
-        function onMotionEnabledChanged(): void {
-            if (!Theme.motionEnabled) {
+        target: Tokens.motion
+        function onEnabledChanged(): void {
+            if (!Tokens.motion.enabled) {
                 root.updateReveal();
                 trackMotion.stop();
                 root.trackReveal = 1;
@@ -90,7 +90,7 @@ Pill {
         target: root
         property: "trackReveal"
         to: 1
-        duration: Theme.motionNormal
+        duration: Tokens.motion.normal
     }
 
     Item {
@@ -101,7 +101,7 @@ Pill {
             anchors.centerIn: parent
             width: root.fullWidth - 2 * root.horizontalPadding
             height: parent.height
-            spacing: 2
+            spacing: Tokens.space.xxs
 
             Item {
                 id: track
@@ -123,7 +123,7 @@ Pill {
 
                 RowLayout {
                     anchors.fill: parent
-                    spacing: 8
+                    spacing: Tokens.space.md
                     opacity: 0.35 + 0.65 * root.trackReveal
                     transform: Translate {
                         y: (1 - root.trackReveal) * 6
@@ -132,8 +132,8 @@ Pill {
                     Rectangle {
                         Layout.preferredWidth: 28
                         Layout.preferredHeight: 28
-                        radius: 6
-                        color: Theme.mustard200
+                        radius: Tokens.corner.sm
+                        color: Colors.surface.inset
                         clip: true
 
                         Image {
@@ -146,8 +146,8 @@ Pill {
                         QsIcon {
                             anchors.centerIn: parent
                             icon: Icons.mediaMusic
-                            size: 16
-                            color: Theme.mustard800
+                            size: Tokens.icon.sm
+                            color: Colors.content.primary
                             visible: art.status !== Image.Ready
                         }
                     }
@@ -155,10 +155,10 @@ Pill {
                     QsMarqueeText {
                         Layout.fillWidth: true
                         text: root.displayedTitle + (root.displayedArtist ? " · " + root.displayedArtist : "")
-                        color: Theme.ink
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Font.DemiBold
+                        color: Colors.content.primary
+                        font.family: Tokens.font.family.ui
+                        font.pixelSize: Tokens.font.size.label
+                        font.weight: Tokens.font.weight.semibold
                         textFormat: Text.PlainText
                     }
                 }

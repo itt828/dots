@@ -18,7 +18,7 @@ Scope {
 
         default property alias content: controls.data
         property bool circular: false
-        property int horizontalPadding: 8
+        property int horizontalPadding: Tokens.space.md
 
         implicitWidth: circular ? implicitHeight : controls.implicitWidth + 2 * horizontalPadding
 
@@ -39,7 +39,7 @@ Scope {
         PanelWindow {
             id: barWindow
             required property var modelData
-            readonly property bool expanded: width >= Theme.expandedWidth
+            readonly property bool expanded: width >= Tokens.layout.barWideBreakpoint
             readonly property Region popupTriggers: Region {
                 regions: [searchPill.inputRegion, nowPlaying.inputRegion, clockPill.inputRegion, notificationPill.inputRegion, settingsPill.inputRegion, powerPill.inputRegion]
             }
@@ -48,8 +48,8 @@ Scope {
             color: "transparent"
             WlrLayershell.namespace: "kalumiru:bar"
             WlrLayershell.keyboardFocus: ControlCenterService.visible || PowerService.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-            exclusiveZone: Theme.barHeight + Theme.barOuterMargin
-            implicitHeight: Theme.barHeight + 12
+            exclusiveZone: Tokens.layout.barHeight + Tokens.layout.barInset
+            implicitHeight: Tokens.layout.barHeight + 12
             mask: Region {
                 regions: [barWindow.popupTriggers, workspacePill.inputRegion, titlePill.inputRegion, trayPill.inputRegion, recordingPill.inputRegion]
             }
@@ -70,7 +70,7 @@ Scope {
                 anchor {
                     edges: Edges.Bottom
                     gravity: Edges.Bottom
-                    margins.bottom: -5
+                    margins.bottom: -Tokens.space.xs
                 }
 
                 function openFor(pill: Item): void {
@@ -80,10 +80,10 @@ Scope {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Theme.surface
-                    radius: Theme.radius
-                    border.color: Theme.borderPrimary
-                    border.width: 1
+                    color: Colors.surface.floating
+                    radius: Tokens.corner.md
+                    border.color: Colors.border.subtle
+                    border.width: Tokens.stroke.border
 
                     QsButton {
                         id: visibilityOption
@@ -104,7 +104,7 @@ Scope {
             Item {
                 id: barContent
 
-                readonly property int gap: Theme.spacingSmall
+                readonly property int gap: Tokens.space.sm
                 readonly property real centerLimit: rightRow.x - gap
                 readonly property real leftRoom: Math.max(0, centerRow.x - gap)
                 readonly property real leftReserve: searchPill.width + (workspaces.displayEntries.length > 0 ? gap + Math.min(workspacePill.implicitWidth, 120) : 0)
@@ -113,9 +113,9 @@ Scope {
                     top: parent.top
                     left: parent.left
                     right: parent.right
-                    margins: Theme.barOuterMargin
+                    margins: Tokens.layout.barInset
                 }
-                height: Theme.barPillHeight
+                height: Tokens.layout.barContentHeight
 
                 Row {
                     anchors.left: parent.left
@@ -137,7 +137,7 @@ Scope {
                         id: workspacePill
 
                         circular: workspaces.displayEntries.length === 1 && !workspaces.displayEntries[0].is_focused
-                        horizontalPadding: 6
+                        horizontalPadding: Tokens.space.sm
                         width: Math.max(0, Math.min(implicitWidth, barContent.leftRoom - searchPill.width - barContent.gap))
                         visible: workspaces.displayEntries.length > 0 && width >= (circular ? implicitHeight : 36)
 
@@ -156,7 +156,7 @@ Scope {
                     WidgetPill {
                         id: titlePill
 
-                        horizontalPadding: 16
+                        horizontalPadding: Tokens.space.xl
                         width: Math.max(0, Math.min(implicitWidth, 160 + 2 * horizontalPadding, barContent.leftRoom - searchPill.width - barContent.gap - (workspacePill.visible ? workspacePill.width + barContent.gap : 0)))
                         visible: windowTitle.text !== "" && width > 2 * horizontalPadding
 
@@ -236,7 +236,7 @@ Scope {
                             icon: Icons.record
                             toolTip: "画面録画を停止"
                             variant: QsButton.Destructive
-                            horizontalPadding: 8
+                            horizontalPadding: Tokens.space.md
                             radius: height / 2
                             onClicked: RecorderService.stop()
                         }

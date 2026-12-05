@@ -9,7 +9,7 @@ Rectangle {
     implicitHeight: 36
     width: implicitWidth
     height: implicitHeight
-    radius: 8
+    radius: Tokens.corner.md
     color: "transparent"
 
     required property var brightnessService

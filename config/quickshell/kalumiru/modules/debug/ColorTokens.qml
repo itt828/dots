@@ -11,40 +11,34 @@ ColumnLayout {
     property string previewMode: ""
     readonly property string mode: previewMode || ThemeService.currentMode
     readonly property var colors: ThemeService.paletteData[mode]
-    readonly property color lightBackground: ThemeService.paletteData.light["bg-primary"]
-    readonly property color darkBackground: ThemeService.paletteData.dark["bg-primary"]
+    readonly property color lightBackground: ThemeService.paletteData.light["surface.panel"]
+    readonly property color darkBackground: ThemeService.paletteData.dark["surface.panel"]
 
     Layout.fillWidth: true
-    spacing: 12
+    spacing: Tokens.space.lg
 
     component ColorGroup: QsPanelCard {
         id: group
 
         required property string title
         required property var tokens
-        property string note: ""
 
-        padding: 12
-        spacing: 10
+        padding: Tokens.space.lg
+        spacing: Tokens.space.base
 
         Text {
             text: group.title
-            color: Theme.textPrimary
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeBody
-            font.bold: true
-        }
-
-        QsSectionLabel {
-            visible: group.note !== ""
-            text: group.note
+            color: Colors.content.primary
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.body
+            font.weight: Tokens.font.weight.bold
         }
 
         GridLayout {
             Layout.fillWidth: true
             columns: Math.max(1, Math.min(3, Math.floor((width + 8) / 135)))
-            columnSpacing: 8
-            rowSpacing: 12
+            columnSpacing: Tokens.space.md
+            rowSpacing: Tokens.space.lg
 
             Repeater {
                 model: group.tokens
@@ -52,19 +46,18 @@ ColumnLayout {
                     id: tile
 
                     required property var modelData
-                    readonly property color baseColor: root.colors[modelData[1]]
-                    readonly property color swatch: modelData.length > 2 ? Theme.withAlpha(baseColor, modelData[2]) : baseColor
+                    readonly property color swatch: root.colors[modelData]
 
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignTop
-                    spacing: 3
+                    spacing: Tokens.space.xs
 
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 32
                         color: tile.swatch
-                        radius: Theme.radiusSmall
+                        radius: Tokens.corner.sm
                         gradient: tile.swatch.a < 1 ? splitBackground : null
 
                         Gradient {
@@ -93,39 +86,42 @@ ColumnLayout {
                             anchors.fill: parent
                             color: tile.swatch.a < 1 ? tile.swatch : "transparent"
                             radius: parent.radius
-                            border.width: 1
-                            border.color: Theme.borderPrimary
+                            border.width: Tokens.stroke.border
+                            border.color: Colors.border.subtle
                         }
                     }
 
                     Text {
+                        font.weight: Tokens.font.weight.regular
                         Layout.fillWidth: true
-                        text: tile.modelData[0]
-                        color: Theme.textPrimary
-                        font.family: "monospace"
-                        font.pixelSize: Theme.fontSizeSmall
+                        text: tile.modelData
+                        color: Colors.content.primary
+                        font.family: Tokens.font.family.mono
+                        font.pixelSize: Tokens.font.size.label
                         elide: Text.ElideRight
                     }
 
                     TextEdit {
+                        font.weight: Tokens.font.weight.regular
                         Layout.fillWidth: true
                         text: tile.swatch.toString().toUpperCase()
-                        color: Theme.muted
-                        font.family: "monospace"
-                        font.pixelSize: Theme.fontSizeSmall
+                        color: Colors.content.secondary
+                        font.family: Tokens.font.family.mono
+                        font.pixelSize: Tokens.font.size.label
                         readOnly: true
                         selectByMouse: true
-                        selectionColor: Theme.accent
-                        selectedTextColor: Theme.ink
-                        Accessible.name: tile.modelData[0] + " の色コード"
-                    }                }
+                        selectionColor: Colors.selection.text.background
+                        selectedTextColor: Colors.selection.text.foreground
+                        Accessible.name: tile.modelData + " の色コード"
+                    }
+                }
             }
         }
     }
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         QsChoice {
             model: ["現在のモード", "ライト", "ダーク"]
@@ -140,71 +136,20 @@ ColumnLayout {
         }
     }
 
-    ColorGroup {
-        title: "背景・文字・境界"
-        tokens: [
-            ["bgPrimary", "bg-primary"],
-            ["bgSecondary", "bg-secondary"],
-            ["bgTertiary", "bg-tertiary"],
-            ["surface", "surface"],
-            ["textPrimary", "text-primary"],
-            ["textSecondary", "text-secondary"],
-            ["ink", "ink"],
-            ["muted", "muted"],
-            ["borderPrimary", "border-primary"],
-            ["border", "border"]
+    Repeater {
+        model: [
+            { title: "面・文字・境界", groups: ["surface", "content", "border"] },
+            { title: "フォーカス・操作", groups: ["focus", "interaction", "action"] },
+            { title: "選択", groups: ["selection"] },
+            { title: "状態通知", groups: ["status"] },
+            { title: "進捗・スイッチ", groups: ["progress", "toggle"] },
+            { title: "効果（透過色は #AARRGGBB）", groups: ["effect"] }
         ]
-    }
 
-    ColorGroup {
-        title: "操作と状態"
-        tokens: [
-            ["accent", "accent"],
-            ["accentHover", "accent-hover"],
-            ["accentPressed", "accent-pressed"],
-            ["subtle", "subtle"],
-            ["hover", "hover"],
-            ["pressed", "pressed"],
-            ["focus", "focus"],
-            ["disabled", "disabled"],
-            ["disabledInk", "disabled-ink"]
-        ]
-    }
-
-    ColorGroup {
-        title: "フィードバックと削除操作"
-        tokens: [
-            ["success", "success"],
-            ["warn", "warn"],
-            ["statusError", "status/error"],
-            ["info", "info"],
-            ["error", "error"],
-            ["errorHover", "error-hover"],
-            ["errorPressed", "error-pressed"],
-            ["errorSurface", "error-surface"]
-        ]
-    }
-
-    ColorGroup {
-        title: "半透明の面と影"
-        note: "透過色は #AARRGGBB"
-        tokens: [
-            ["glassPanel", "surface", Theme.glassPanel.a],
-            ["glassPopup", "bg-tertiary", Theme.glassPopup.a],
-            ["glassOutline", "border-primary", Theme.glassOutline.a],
-            ["glassScrim", "ink", Theme.glassScrim.a],
-            ["shadow", "shadow"]
-        ]
-    }
-
-    ColorGroup {
-        title: "基礎色"
-        tokens: [
-            ["mustard50", "mustard/50"],
-            ["mustard200", "mustard/200"],
-            ["mustard500", "mustard/500"],
-            ["mustard800", "mustard/800"],
-            ["canvasWarm", "canvas/warm"]
-        ]
+        delegate: ColorGroup {
+            required property var modelData
+            title: modelData.title
+            tokens: Object.keys(root.colors).filter(key => modelData.groups.includes(key.split(".")[0]))
+        }
     }
 }

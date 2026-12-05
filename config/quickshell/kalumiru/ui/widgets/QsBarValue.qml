@@ -10,8 +10,8 @@ Item {
     property string labelText: ""
     property bool showLabel: false
 
-    property color progressColor: "black"
-    property color trackColor: Theme.border
+    property color progressColor: Colors.progress.fill
+    property color trackColor: Colors.progress.track
 
     property real iconSize: 16
 
@@ -22,12 +22,12 @@ Item {
 
     ColumnLayout {
         id: column
-        spacing: 4
+        spacing: Tokens.space.xs
         anchors.centerIn: parent
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 6
+            spacing: Tokens.space.sm
 
             QsIcon {
                 visible: root.iconName !== ""
@@ -38,7 +38,9 @@ Item {
             }
 
             Text {
-                font.family: Theme.fontFamily
+                font.pixelSize: Tokens.font.size.body
+                font.weight: Tokens.font.weight.regular
+                font.family: Tokens.font.family.ui
                 visible: root.showLabel
                 text: root.labelText
                 Layout.alignment: Qt.AlignVCenter
@@ -50,7 +52,7 @@ Item {
             Layout.minimumWidth: 30
             Layout.preferredHeight: 2
             color: root.trackColor
-            radius: 1
+            radius: Tokens.corner.xs
 
             Rectangle {
                 width: parent.width * Math.min(Math.max(root.value, 0.0), 1.0)
@@ -59,7 +61,7 @@ Item {
                 }
                 height: parent.height
                 color: root.progressColor
-                radius: 1
+                radius: Tokens.corner.xs
             }
         }
     }

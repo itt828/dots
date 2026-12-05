@@ -3,15 +3,15 @@ import qs.ui.theme
 
 Rectangle {
     id: root
-    property int animationDuration: Theme.motionNormal
+    property int animationDuration: Tokens.motion.normal
     property int animationEasing: Easing.OutCubic
     property real from: 0
     property real to: 1
     property real value: 0
     implicitWidth: 160
     implicitHeight: 4
-    radius: 2
-    color: Theme.hover
+    radius: Tokens.corner.xs
+    color: Colors.progress.track
     Rectangle {
         width: parent.width * Math.max(0, Math.min(1, (root.value - root.from) / (root.to - root.from || 1)))
         Behavior on width {
@@ -21,7 +21,7 @@ Rectangle {
             }
         }
         height: parent.height
-        radius: 2
-        color: Theme.mustard800
+        radius: Tokens.corner.xs
+        color: Colors.progress.fill
     }
 }

@@ -16,7 +16,7 @@ ColumnLayout {
     readonly property var connectedNetwork: networkService.activeNetwork
     readonly property var otherNetworks: networkService.availableNetworks.filter(network => !network.connected && network.name).sort((a, b) => (Number(b.known) - Number(a.known)) || (b.signalStrength - a.signalStrength))
 
-    spacing: 10
+    spacing: Tokens.space.base
 
     function label(network: var): string {
         let protection = "保護あり";
@@ -109,7 +109,7 @@ ColumnLayout {
                 visible: !!root.connectedNetwork
                 text: "切断"
                 implicitHeight: 30
-                horizontalPadding: 9
+                horizontalPadding: Tokens.space.md
                 enabled: !(root.connectedNetwork?.stateChanging ?? false)
                 onClicked: root.connectedNetwork?.disconnect()
             }
@@ -127,7 +127,7 @@ ColumnLayout {
         QsButton {
             text: root.networkService.scanning ? "検索中…" : "再スキャン"
             implicitHeight: 30
-            horizontalPadding: 8
+            horizontalPadding: Tokens.space.md
             enabled: !root.networkService.scanning
             onClicked: root.networkService.rescan()
         }
@@ -149,7 +149,7 @@ ColumnLayout {
                 required property var modelData
 
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Tokens.space.sm
 
                 QsDetailRow {
                     title: entry.modelData.name
@@ -159,7 +159,7 @@ ColumnLayout {
                     QsButton {
                         text: entry.modelData.stateChanging ? "接続中…" : "接続"
                         implicitHeight: 30
-                        horizontalPadding: 9
+                        horizontalPadding: Tokens.space.md
                         enabled: !entry.modelData.stateChanging
                         highlighted: root.passwordNetwork === entry.modelData
                         onClicked: root.requestConnect(entry.modelData)
@@ -187,6 +187,8 @@ ColumnLayout {
 
                     Controls.TextField {
                         id: input
+                        font.pixelSize: Tokens.font.size.body
+                        font.weight: Tokens.font.weight.regular
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         implicitHeight: 34
@@ -194,7 +196,7 @@ ColumnLayout {
                         Accessible.name: placeholderText
                         echoMode: TextInput.Password
                         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhHiddenText
-                        font.family: Theme.fontFamily
+                        font.family: Tokens.font.family.ui
                         onAccepted: prompt.connectWithPassword()
                         Keys.onEscapePressed: root.passwordNetwork = null
                     }
@@ -210,7 +212,7 @@ ColumnLayout {
                         text: "接続"
                         variant: QsButton.Primary
                         implicitHeight: 30
-                        horizontalPadding: 8
+                        horizontalPadding: Tokens.space.md
                         enabled: input.length > 0 && !entry.modelData.stateChanging
                         onClicked: prompt.connectWithPassword()
                     }
@@ -222,7 +224,7 @@ ColumnLayout {
     QsSectionLabel {
         readonly property string message: root.connectionError || root.networkService.lastScanError
         text: message
-        color: Theme.error
+        color: Colors.status.error.foreground
         visible: message !== ""
     }
 
@@ -264,7 +266,7 @@ ColumnLayout {
         QsSectionLabel {
             visible: root.networkService.vpnError !== ""
             text: root.networkService.vpnError
-            color: Theme.error
+            color: Colors.status.error.foreground
         }
     }
 

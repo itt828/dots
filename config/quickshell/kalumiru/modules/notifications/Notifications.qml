@@ -11,13 +11,13 @@ PanelWindow {
     id: root
 
     readonly property var notificationService: NotificationService
-    readonly property int shadowPadding: Theme.windowShadowPadding
-    readonly property int trailingPadding: shadowPadding + Theme.toastSlide
+    readonly property int shadowPadding: Tokens.shadow.toast.padding
+    readonly property int trailingPadding: shadowPadding + Tokens.motion.toastSlide
     property int nextPopupId: 0
     property real reveal: popupModel.count > 0 && !notificationService.panelVisible ? 1 : 0
     Behavior on reveal {
         QsNumberAnimation {
-            duration: root.notificationService.panelVisible ? Theme.motionExit : Theme.motionFast
+            duration: root.notificationService.panelVisible ? Tokens.motion.exit : Tokens.motion.fast
         }
     }
 
@@ -40,8 +40,8 @@ PanelWindow {
     color: "transparent"
 
     margins {
-        top: Theme.belowBar - root.shadowPadding
-        right: Theme.popupInset - root.trailingPadding + (ControlCenterService.visible && root.screen?.name === ControlCenterService.visibleOutput ? Theme.controlWidth + 16 : 0)
+        top: Tokens.layout.panelTop - root.shadowPadding
+        right: Tokens.layout.panelInset - root.trailingPadding + (ControlCenterService.visible && root.screen?.name === ControlCenterService.visibleOutput ? Tokens.layout.panelWidth + 16 : 0)
     }
 
     ListModel {
@@ -111,7 +111,7 @@ PanelWindow {
         x: root.shadowPadding
         y: root.shadowPadding
         width: parent.width - root.shadowPadding - root.trailingPadding
-        spacing: 10
+        spacing: Tokens.space.base
         move: Transition {
             QsNumberAnimation {
                 properties: "x,y"
@@ -132,8 +132,7 @@ PanelWindow {
 
                 QsWindowShadow {
                     surface: popup
-                    blur: 16
-                    offset: Qt.vector2d(0, 8)
+                    preset: Tokens.shadow.toast
                 }
 
                 NotificationPopup {

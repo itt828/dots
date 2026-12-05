@@ -4,11 +4,11 @@ import qs.ui.theme
 Rectangle {
     id: root
 
-    property color highlightColor: Theme.accent
+    property color highlightColor: Colors.action.primary.background
     property real maxOpacity: 0.4
     property int flashInDuration: 100
     property int flashOutDuration: 500
-    property int cornerRadius: 6
+    property int cornerRadius: Tokens.corner.sm
 
     anchors.fill: parent
     color: highlightColor
@@ -16,7 +16,7 @@ Rectangle {
     radius: cornerRadius
 
     function flash() {
-        if (Theme.motionEnabled)
+        if (Tokens.motion.enabled)
             flashAnim.restart();
     }
 
@@ -25,11 +25,11 @@ Rectangle {
         running: false
         NumberAnimation {
             to: root.maxOpacity
-            duration: Math.round(root.flashInDuration * Theme.motionScale)
+            duration: Math.round(root.flashInDuration * Tokens.motion.scale)
         }
         NumberAnimation {
             to: 0
-            duration: Math.round(root.flashOutDuration * Theme.motionScale)
+            duration: Math.round(root.flashOutDuration * Tokens.motion.scale)
         }
     }
 }

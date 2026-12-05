@@ -14,22 +14,25 @@ Rectangle {
     readonly property var battery: UPower.devices.values.find(device => device.isLaptopBattery && device.isPresent) ?? null
     readonly property var mediaPlayer: Mpris.players.values.find(player => player.isPlaying && player.canTogglePlaying) ?? Mpris.players.values.find(player => player.canTogglePlaying) ?? null
 
-    color: Theme.textPrimary
+    color: Colors.surface.inverse
 
     Rectangle {
+        id: batteryPill
+
         visible: root.battery !== null
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.margins: 28
+        anchors.margins: Tokens.space.xxxl
         width: batteryLabel.implicitWidth + 24
         height: 36
-        radius: 18
-        color: Theme.withAlpha(Theme.surface, 0.12)
+        radius: Tokens.corner.xl
+        readonly property bool lowBattery: root.battery !== null && root.battery.percentage < 0.2 && root.battery.state === UPowerDeviceState.Discharging
+        color: lowBattery ? Colors.status.warning.background : Colors.withAlpha(Colors.content.onInverse, 0.12)
 
         QsIconLabel {
             id: batteryLabel
             anchors.centerIn: parent
-            color: root.battery && root.battery.percentage < 0.2 && root.battery.state === UPowerDeviceState.Discharging ? Theme.error : Theme.surface
+            color: batteryPill.lowBattery ? Colors.status.warning.foreground : Colors.content.onInverse
             icon: {
                 if (!root.battery)
                     return "";
@@ -49,11 +52,11 @@ Rectangle {
 
     ColumnLayout {
         anchors.centerIn: parent
-        spacing: 50
+        spacing: Tokens.space.xxl * 2
         NumberAnimation on opacity {
             from: 0
             to: 1
-            duration: Theme.motionEnter
+            duration: Tokens.motion.enter
             easing.type: Easing.OutCubic
         }
 
@@ -64,10 +67,11 @@ Rectangle {
 
             Text {
                 id: timeLabel
-                font.family: Theme.fontFamily
+                font.weight: Tokens.font.weight.regular
+                font.family: Tokens.font.family.ui
                 Layout.alignment: Qt.AlignHCenter
-                font.pixelSize: 96
-                color: Theme.surface
+                font.pixelSize: Tokens.font.size.clock
+                color: Colors.content.onInverse
                 verticalAlignment: Text.AlignVCenter
 
                 text: Qt.formatTime(new Date(), "HH:mm")
@@ -82,10 +86,11 @@ Rectangle {
 
             Text {
                 id: dateLabel
-                font.family: Theme.fontFamily
+                font.weight: Tokens.font.weight.regular
+                font.family: Tokens.font.family.ui
                 Layout.alignment: Qt.AlignHCenter
-                font.pixelSize: 24
-                color: Theme.border
+                font.pixelSize: Tokens.font.size.display
+                color: Colors.content.onInverse
                 verticalAlignment: Text.AlignVCenter
 
                 text: Qt.formatDate(new Date(), "dddd, MMMM d")
@@ -102,25 +107,25 @@ Rectangle {
         // Login Box
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 15
+            spacing: Tokens.space.xl
 
             TextField {
                 id: passwordBox
 
+                font: Tokens.font.body
                 implicitWidth: 300
                 implicitHeight: 40
-                padding: 10
+                padding: Tokens.space.base
                 horizontalAlignment: TextInput.AlignHCenter
 
                 background: Rectangle {
-                    color: Theme.surface
-                    radius: 20
-                    opacity: 0.2
-                    border.color: passwordBox.activeFocus ? "white" : "transparent"
-                    border.width: 1
+                    color: Colors.withAlpha(Colors.content.onInverse, 0.12)
+                    radius: Tokens.corner.xxl
+                    border.color: passwordBox.activeFocus ? Colors.focus.ringOnInverse : "transparent"
+                    border.width: Tokens.stroke.focus
                 }
 
-                color: Theme.surface
+                color: Colors.content.onInverse
                 focus: true
                 enabled: !root.context.unlockInProgress
                 // Qt disables input-method support for read-only fields. Keep it off
@@ -131,7 +136,7 @@ Rectangle {
                 Controls.ContextMenu.menu: null
 
                 placeholderText: "Password"
-                placeholderTextColor: "#88ffffff"
+                placeholderTextColor: Colors.content.onInverse
 
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -174,14 +179,24 @@ Rectangle {
                 }
             }
 
-            Text {
-                font.family: Theme.fontFamily
+            Rectangle {
                 visible: root.context.showFailure
-                text: "Incorrect password"
-                color: Theme.error
                 Layout.alignment: Qt.AlignHCenter
-                font.pixelSize: 14
-                verticalAlignment: Text.AlignVCenter
+                implicitWidth: failureLabel.implicitWidth + 12
+                implicitHeight: failureLabel.implicitHeight + 6
+                color: Colors.status.error.background
+                radius: Tokens.corner.sm
+
+                Text {
+                    id: failureLabel
+
+                    font.weight: Tokens.font.weight.regular
+                    anchors.centerIn: parent
+                    text: "Incorrect password"
+                    color: Colors.status.error.foreground
+                    font.family: Tokens.font.family.ui
+                    font.pixelSize: Tokens.font.size.body
+                }
             }
         }
 
@@ -189,25 +204,26 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: 156
             implicitHeight: 44
-            radius: 22
-            color: Theme.surface
+            radius: height / 2
+            color: Colors.surface.panel
             opacity: root.mediaPlayer ? 1 : 0.5
 
             RowLayout {
                 anchors.centerIn: parent
-                spacing: 8
+                spacing: Tokens.space.md
 
                 QsIcon {
                     icon: root.mediaPlayer && root.mediaPlayer.isPlaying ? Icons.mediaPause : Icons.mediaPlay
-                    size: 18
-                    color: Theme.textPrimary
+                    size: Tokens.icon.md
+                    color: Colors.content.primary
                 }
 
                 Text {
+                    font.weight: Tokens.font.weight.regular
                     text: root.mediaPlayer ? (root.mediaPlayer.isPlaying ? "一時停止" : "再生") : "メディアなし"
-                    color: Theme.textPrimary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
+                    color: Colors.content.primary
+                    font.family: Tokens.font.family.ui
+                    font.pixelSize: Tokens.font.size.body
                 }
             }
 

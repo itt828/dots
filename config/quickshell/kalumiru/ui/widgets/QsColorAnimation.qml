@@ -2,6 +2,6 @@ import QtQuick
 import qs.ui.theme
 
 ColorAnimation {
-    duration: Theme.motionFast
+    duration: Tokens.motion.fast
     easing.type: Easing.OutCubic
 }

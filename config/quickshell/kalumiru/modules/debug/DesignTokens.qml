@@ -11,25 +11,26 @@ ColumnLayout {
     property bool motionAtEnd: false
 
     Layout.fillWidth: true
-    spacing: 12
+    spacing: Tokens.space.lg
 
     component TokenValue: Text {
-        color: Theme.textPrimary
-        font.family: "monospace"
-        font.pixelSize: Theme.fontSizeSmall
+        color: Colors.content.primary
+        font.family: Tokens.font.family.mono
+        font.pixelSize: Tokens.font.size.label
+        font.weight: Tokens.font.weight.regular
     }
 
     Text {
         text: "デザイントークン"
-        color: Theme.textPrimary
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeTitle
-        font.bold: true
+        color: Colors.content.primary
+        font.family: Tokens.font.family.ui
+        font.pixelSize: Tokens.font.size.heading
+        font.weight: Tokens.font.weight.bold
     }
 
     Flow {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         Repeater {
             model: ["カラー", "文字", "寸法・モーション"]
@@ -51,11 +52,15 @@ ColumnLayout {
 
     QsPanelCard {
         visible: root.section === 1
-        padding: 12
-        spacing: 10
+        padding: Tokens.space.lg
+        spacing: Tokens.space.base
 
         QsSectionLabel {
-            text: "fontFamily · " + Theme.fontFamily
+            text: "font.family.ui · " + Tokens.font.family.ui
+        }
+
+        QsSectionLabel {
+            text: "font.family.mono · " + Tokens.font.family.mono
         }
 
         StoryTextField {
@@ -67,9 +72,13 @@ ColumnLayout {
 
         Repeater {
             model: [
-                ["fontSizeTitle", Theme.fontSizeTitle, "見出し"],
-                ["fontSizeBody", Theme.fontSizeBody, "本文"],
-                ["fontSizeSmall", Theme.fontSizeSmall, "補足・ラベル"]
+                ["font.size.display", Tokens.font.size.display, "大見出し"],
+                ["font.size.title", Tokens.font.size.title, "パネル見出し"],
+                ["font.size.heading", Tokens.font.size.heading, "見出し"],
+                ["font.size.subtitle", Tokens.font.size.subtitle, "小見出し"],
+                ["font.size.body", Tokens.font.size.body, "本文"],
+                ["font.size.label", Tokens.font.size.label, "ラベル"],
+                ["font.size.caption", Tokens.font.size.caption, "補足"]
             ]
             delegate: ColumnLayout {
                 id: typeSample
@@ -77,18 +86,54 @@ ColumnLayout {
                 required property var modelData
 
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Tokens.space.xs
 
                 TokenValue {
                     text: typeSample.modelData[0] + "  " + typeSample.modelData[1] + " px · " + typeSample.modelData[2]
                 }
 
                 Text {
+                    font.weight: Tokens.font.weight.regular
                     Layout.fillWidth: true
                     text: fontSample.text
-                    color: Theme.textPrimary
-                    font.family: Theme.fontFamily
+                    color: Colors.content.primary
+                    font.family: Tokens.font.family.ui
                     font.pixelSize: typeSample.modelData[1]
+                    wrapMode: Text.Wrap
+                }
+            }
+        }
+
+        QsSectionLabel {
+            text: "フォントウェイト"
+        }
+
+        Repeater {
+            model: [
+                ["font.weight.regular", Tokens.font.weight.regular],
+                ["font.weight.medium", Tokens.font.weight.medium],
+                ["font.weight.semibold", Tokens.font.weight.semibold],
+                ["font.weight.bold", Tokens.font.weight.bold]
+            ]
+
+            delegate: RowLayout {
+                id: weightSample
+
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: Tokens.space.lg
+
+                TokenValue {
+                    text: weightSample.modelData[0]
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: fontSample.text
+                    color: Colors.content.primary
+                    font.family: Tokens.font.family.ui
+                    font.pixelSize: Tokens.font.size.body
+                    font.weight: weightSample.modelData[1]
                     wrapMode: Text.Wrap
                 }
             }
@@ -97,8 +142,8 @@ ColumnLayout {
 
     QsPanelCard {
         visible: root.section === 2
-        padding: 12
-        spacing: 12
+        padding: Tokens.space.lg
+        spacing: Tokens.space.lg
 
         QsSectionLabel {
             text: "角丸"
@@ -106,26 +151,28 @@ ColumnLayout {
 
         Flow {
             Layout.fillWidth: true
-            spacing: 12
+            spacing: Tokens.space.lg
 
             Repeater {
                 model: [
-                    ["radiusSmall", Theme.radiusSmall],
-                    ["radius", Theme.radius],
-                    ["barRadius", Theme.barRadius],
-                    ["radiusLarge", Theme.radiusLarge]
+                    ["corner.xs", Tokens.corner.xs],
+                    ["corner.sm", Tokens.corner.sm],
+                    ["corner.md", Tokens.corner.md],
+                    ["corner.lg", Tokens.corner.lg],
+                    ["corner.xl", Tokens.corner.xl],
+                    ["corner.xxl", Tokens.corner.xxl]
                 ]
                 delegate: ColumnLayout {
                     id: corner
 
                     required property var modelData
-                    spacing: 5
+                    spacing: Tokens.space.xs
 
                     Rectangle {
                         Layout.preferredWidth: 58
                         Layout.preferredHeight: 42
-                        color: Theme.bgTertiary
-                        border.color: Theme.border
+                        color: Colors.surface.inset
+                        border.color: Colors.border.control
                         radius: corner.modelData[1]
                     }
 
@@ -146,20 +193,25 @@ ColumnLayout {
 
         Flow {
             Layout.fillWidth: true
-            spacing: 12
+            spacing: Tokens.space.lg
 
             Repeater {
                 model: [
-                    ["padding", Theme.padding],
-                    ["spacingSmall", Theme.spacingSmall],
-                    ["spacing", Theme.spacing],
-                    ["spacingLarge", Theme.spacingLarge]
+                    ["space.xxs", Tokens.space.xxs],
+                    ["space.xs", Tokens.space.xs],
+                    ["space.sm", Tokens.space.sm],
+                    ["space.md", Tokens.space.md],
+                    ["space.base", Tokens.space.base],
+                    ["space.lg", Tokens.space.lg],
+                    ["space.xl", Tokens.space.xl],
+                    ["space.xxl", Tokens.space.xxl],
+                    ["space.xxxl", Tokens.space.xxxl]
                 ]
                 delegate: ColumnLayout {
                     id: gap
 
                     required property var modelData
-                    spacing: 5
+                    spacing: Tokens.space.xs
 
                     Row {
                         Layout.preferredHeight: 20
@@ -168,13 +220,13 @@ ColumnLayout {
                         Rectangle {
                             width: 18
                             height: parent.height
-                            color: Theme.accent
+                            color: Colors.action.primary.background
                         }
 
                         Rectangle {
                             width: 18
                             height: parent.height
-                            color: Theme.accent
+                            color: Colors.action.primary.background
                         }
                     }
 
@@ -190,21 +242,17 @@ ColumnLayout {
         }
 
         QsSectionLabel {
-            text: "バー・パネル・影"
+            text: "バーとパネル"
         }
 
         Repeater {
             model: [
-                ["barHeight", Theme.barHeight, "バーの高さ"],
-                ["barOuterMargin", Theme.barOuterMargin, "バー外側の余白"],
-                ["belowBar", Theme.belowBar, "バー下の表示位置"],
-                ["popupInset", Theme.popupInset, "ポップアップの端からの距離"],
-                ["controlWidth", Theme.controlWidth, "コントロールセンターの幅"],
-                ["expandedWidth", Theme.expandedWidth, "バーの表示を広げるしきい値"],
-                ["windowShadowBlur", Theme.windowShadowBlur, "影のぼかし"],
-                ["windowShadowOffset", Theme.windowShadowOffset, "影の縦方向のずれ"],
-                ["windowShadowPadding", Theme.windowShadowPadding, "影の描画に必要な余白"],
-                ["toastSlide", Theme.toastSlide, "通知がスライドする距離"]
+                ["layout.barHeight", Tokens.layout.barHeight, "バーの高さ"],
+                ["layout.barInset", Tokens.layout.barInset, "バー外側の余白"],
+                ["layout.panelTop", Tokens.layout.panelTop, "バー下の表示位置"],
+                ["layout.panelInset", Tokens.layout.panelInset, "ポップアップの端からの距離"],
+                ["layout.panelWidth", Tokens.layout.panelWidth, "コントロールセンターの幅"],
+                ["layout.barWideBreakpoint", Tokens.layout.barWideBreakpoint, "バーの表示を広げるしきい値"]
             ]
             delegate: RowLayout {
                 id: dimension
@@ -212,11 +260,11 @@ ColumnLayout {
                 required property var modelData
 
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Tokens.space.md
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 3
+                    spacing: Tokens.space.xs
 
                     TokenValue {
                         text: dimension.modelData[0]
@@ -238,8 +286,64 @@ ColumnLayout {
 
     QsPanelCard {
         visible: root.section === 2
-        padding: 12
-        spacing: 10
+
+        QsSectionLabel {
+            text: "影"
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: Tokens.space.lg
+
+            Repeater {
+                model: [
+                    ["shadow.bar", Tokens.shadow.bar],
+                    ["shadow.toast", Tokens.shadow.toast],
+                    ["shadow.window", Tokens.shadow.window]
+                ]
+
+                delegate: ColumnLayout {
+                    id: shadowSample
+
+                    required property var modelData
+                    readonly property Tokens.ShadowStyle preset: modelData[1]
+                    spacing: Tokens.space.xs
+
+                    Item {
+                        Layout.preferredWidth: 120
+                        Layout.preferredHeight: swatch.height + shadowSample.preset.padding * 2
+
+                        QsWindowShadow {
+                            surface: swatch
+                            preset: shadowSample.preset
+                        }
+
+                        Rectangle {
+                            id: swatch
+                            anchors.centerIn: parent
+                            width: 64
+                            height: 32
+                            radius: Tokens.corner.md
+                            color: Colors.surface.floating
+                        }
+                    }
+
+                    TokenValue {
+                        text: shadowSample.modelData[0]
+                    }
+
+                    QsSectionLabel {
+                        text: "ぼかし " + shadowSample.preset.blur + " px / 下方向 " + shadowSample.preset.offsetY + " px"
+                    }
+                }
+            }
+        }
+    }
+
+    QsPanelCard {
+        visible: root.section === 2
+        padding: Tokens.space.lg
+        spacing: Tokens.space.base
 
         RowLayout {
             Layout.fillWidth: true
@@ -257,10 +361,10 @@ ColumnLayout {
 
         Repeater {
             model: [
-                ["motionFast", Theme.motionFast, "操作への反応"],
-                ["motionNormal", Theme.motionNormal, "通常の遷移"],
-                ["motionEnter", Theme.motionEnter, "表示"],
-                ["motionExit", Theme.motionExit, "非表示"]
+                ["motion.fast", Tokens.motion.fast, "操作への反応"],
+                ["motion.normal", Tokens.motion.normal, "通常の遷移"],
+                ["motion.enter", Tokens.motion.enter, "表示"],
+                ["motion.exit", Tokens.motion.exit, "非表示"]
             ]
             delegate: ColumnLayout {
                 id: motion
@@ -268,7 +372,7 @@ ColumnLayout {
                 required property var modelData
 
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Tokens.space.xs
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -286,15 +390,15 @@ ColumnLayout {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 18
-                    radius: 9
-                    color: Theme.bgTertiary
+                    radius: Tokens.corner.md
+                    color: Colors.surface.inset
 
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 12
                         height: 12
-                        radius: 6
-                        color: Theme.mustard800
+                        radius: Tokens.corner.sm
+                        color: Colors.progress.fill
                         x: root.motionAtEnd ? parent.width - width - 3 : 3
 
                         Behavior on x {

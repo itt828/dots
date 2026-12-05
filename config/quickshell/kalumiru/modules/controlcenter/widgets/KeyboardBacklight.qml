@@ -14,8 +14,8 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitHeight: 54
-    radius: Theme.radius
-    color: Theme.surface
+    radius: Tokens.corner.md
+    color: Colors.surface.panel
 
     function refresh(): void {
         if (!readProcess.running)
@@ -80,31 +80,36 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
+        anchors.leftMargin: Tokens.space.lg
+        anchors.rightMargin: Tokens.space.lg
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Tokens.space.xxs
 
             Text {
+                font.pixelSize: Tokens.font.size.body
+                font.weight: Tokens.font.weight.regular
                 text: "キーボードバックライト"
-                color: Theme.textPrimary
-                font.family: Theme.fontFamily
+                color: Colors.content.primary
+                font.family: Tokens.font.family.ui
             }
 
             Text {
+                font.weight: Tokens.font.weight.regular
                 text: "クリックで オフ → 弱 → 強 を切り替え"
-                color: Theme.textSecondary
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
+                color: Colors.content.secondary
+                font.family: Tokens.font.family.ui
+                font.pixelSize: Tokens.font.size.label
             }
         }
 
         Text {
+            font.pixelSize: Tokens.font.size.body
+            font.weight: Tokens.font.weight.regular
             text: !root.available ? "利用不可" : root.level === 0 ? "オフ" : root.level === root.maxLevel ? "強" : "弱"
-            color: root.available && root.level > 0 ? Theme.accent : Theme.textSecondary
-            font.family: Theme.fontFamily
+            color: root.available && root.level > 0 ? Colors.progress.fill : Colors.content.secondary
+            font.family: Tokens.font.family.ui
         }
     }
 

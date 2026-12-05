@@ -4,8 +4,8 @@ import qs.ui.theme
 Item {
     id: root
     property string icon: ""
-    property int size: 16
-    property color color: Theme.ink
+    property int size: Tokens.icon.sm
+    property color color: Colors.content.primary
 
     implicitWidth: size
     implicitHeight: size
@@ -13,8 +13,9 @@ Item {
     height: size
 
     Text {
+        font.weight: Tokens.font.weight.regular
         anchors.fill: parent
-        font.family: Icons.fontFamily
+        font.family: Tokens.font.family.icon
         font.pixelSize: root.size
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

@@ -3,14 +3,15 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.bar.widgets as BarUi
 import qs.ui.widgets
+import qs.ui.theme
 
 QsPanelCard {
     id: root
 
     property bool showOtherOutputs: true
 
-    padding: 14
-    spacing: 12
+    padding: Tokens.space.lg
+    spacing: Tokens.space.lg
 
     QtObject {
         id: demo
@@ -78,7 +79,7 @@ QsPanelCard {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         BarUi.Workspaces {
             Layout.fillWidth: true
@@ -100,7 +101,7 @@ QsPanelCard {
 
     Flow {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         QsButton {
             text: "別出力を表示"

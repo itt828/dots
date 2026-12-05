@@ -12,7 +12,7 @@ Item {
     Behavior on displayedFraction {
         enabled: !area.dragging
         QsNumberAnimation {
-            duration: Theme.motionFast
+            duration: Tokens.motion.fast
         }
     }
     signal moved(real value)
@@ -36,14 +36,14 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: 4
-        radius: 2
-        color: Theme.borderPrimary
+        radius: Tokens.corner.xs
+        color: Colors.progress.track
         Rectangle {
             width: root.thumbSize / 2 + (parent.width - root.thumbSize) * root.displayedFraction
             visible: root.displayedFraction > 0
             height: parent.height
-            radius: 2
-            color: Theme.mustard800
+            radius: Tokens.corner.xs
+            color: Colors.progress.fill
         }
     }
     Rectangle {
@@ -52,13 +52,20 @@ Item {
         width: root.thumbSize
         height: width
         radius: width / 2
-        color: Theme.mustard800
-        border.width: root.activeFocus ? 2 : 1
-        border.color: Theme.focus
+        color: Colors.progress.fill
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -Tokens.stroke.focusOutset
+            radius: width / 2
+            visible: root.activeFocus
+            color: "transparent"
+            border.width: Tokens.stroke.focus
+            border.color: Colors.focus.ring
+        }
         scale: area.pressed ? 1.18 : area.containsMouse ? 1.08 : 1
         Behavior on scale {
             QsNumberAnimation {
-                duration: Theme.motionFast
+                duration: Tokens.motion.fast
             }
         }
     }

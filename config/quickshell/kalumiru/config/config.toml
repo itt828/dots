@@ -7,8 +7,8 @@ debug = false
 lid_clamshell_mode = false
 
 [theme]
-palette = "kalumiru" # kalumiru | catppuccin | icon-v4
-mode = "light" # light | dark
+palette = "kalumiru" # config/palettes/<name>.toml
+mode = "light" # light | dark | auto
 
 [search.shortcuts]
 # Use desktop entry IDs, including the .desktop suffix.

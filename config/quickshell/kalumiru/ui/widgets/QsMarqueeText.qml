@@ -16,7 +16,7 @@ Item {
 
     readonly property bool multiline: wrapMode !== Text.NoWrap
     readonly property real distance: multiline ? fullText.implicitHeight - height : fullText.implicitWidth - width
-    readonly property bool scrolling: visible && hovered && distance > 1 && Theme.motionEnabled
+    readonly property bool scrolling: visible && hovered && distance > 1 && Tokens.motion.enabled
     property real scrollOffset: 0
 
     implicitWidth: label.implicitWidth
@@ -44,6 +44,7 @@ Item {
 
     Text {
         id: label
+        font: Tokens.font.body
         anchors.fill: parent
         visible: !root.scrolling
         Accessible.ignored: true

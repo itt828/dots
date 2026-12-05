@@ -2,6 +2,6 @@ import QtQuick
 import qs.ui.theme
 
 NumberAnimation {
-    duration: Theme.motionNormal
+    duration: Tokens.motion.normal
     easing.type: Easing.OutCubic
 }

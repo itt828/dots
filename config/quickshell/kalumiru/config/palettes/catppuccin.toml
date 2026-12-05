@@ -1,69 +1,153 @@
-[light]
-bg-primary = "#eff1f5"
-bg-secondary = "#ffffff"
-bg-tertiary = "#e6e9ef"
-text-primary = "#4c4f69"
-text-secondary = "#6c6f85"
-border-primary = "#9ca0b0"
-accent = "#ccd0da"
-success = "#40a02b"
-warn = "#df8e1d"
-"status/error" = "#d20f39"
-info = "#1e66f5"
-surface = "#ffffff"
-ink = "#4c4f69"
-muted = "#6c6f85"
-border = "#9ca0b0"
-subtle = "#e6e9ef"
-hover = "#dce0e8"
-pressed = "#e6e9ef"
-focus = "#1e66f5"
-disabled = "#e6e9ef"
-disabled-ink = "#6c6f85"
-accent-hover = "#e6e9ef"
-accent-pressed = "#dce0e8"
-error = "#d20f39"
-error-hover = "#ba0a32"
-error-pressed = "#9f0b2c"
-error-surface = "#f9dce3"
-"mustard/50" = "#e6e9ef"
-"mustard/200" = "#ccd0da"
-"mustard/500" = "#8839ef"
-"mustard/800" = "#1e66f5"
-"canvas/warm" = "#eff1f5"
-shadow = "#1f332914"
+[light.surface]
+panel = "#EFF1F5"
+floating = "#FFFFFF"
+inset = "#E6E9EF"
+control = "#EFF1F5"
+inverse = "#303446"
 
-[dark]
-bg-primary = "#1e1e2e"
-bg-secondary = "#313244"
-bg-tertiary = "#292c3c"
-text-primary = "#cdd6f4"
-text-secondary = "#a6adc8"
-border-primary = "#585b70"
-accent = "#313b58"
-success = "#a6e3a1"
-warn = "#f9e2af"
-"status/error" = "#f38ba8"
-info = "#89b4fa"
-surface = "#313244"
-ink = "#cdd6f4"
-muted = "#a6adc8"
-border = "#585b70"
-subtle = "#292c3c"
-hover = "#3b3e52"
-pressed = "#45475a"
-focus = "#89b4fa"
-disabled = "#45475a"
-disabled-ink = "#a6adc8"
-accent-hover = "#45475a"
-accent-pressed = "#3b3e52"
-error = "#f38ba8"
-error-hover = "#f7a1b6"
-error-pressed = "#f8b2c4"
-error-surface = "#4b2e43"
-"mustard/50" = "#181825"
-"mustard/200" = "#313b58"
-"mustard/500" = "#cba6f7"
-"mustard/800" = "#89b4fa"
-"canvas/warm" = "#1e1e2e"
+[light.content]
+primary = "#4C4F69"
+secondary = "#5C5F77"
+disabled = "#6C6F85"
+on_inverse = "#EFF1F5"
+
+[light.border]
+subtle = "#CCD0DA"
+control = "#74778E"
+
+[light.focus]
+ring = "#1E58C5"
+ring_on_inverse = "#89B4FA"
+
+[light.interaction]
+background_hover = "#DCE0E8"
+background_pressed = "#CCD0DA"
+background_disabled = "#DCE0E8"
+
+[light.action.primary]
+background = "#7429D0"
+background_hover = "#6520B9"
+background_pressed = "#571BA1"
+foreground = "#FFFFFF"
+
+[light.action.destructive]
+background = "#B52147"
+background_hover = "#A01C3F"
+background_pressed = "#891735"
+foreground = "#FFFFFF"
+
+[light.selection.item]
+background = "#E3D9F6"
+foreground = "#4C267E"
+indicator = "#7429D0"
+
+[light.selection.text]
+background = "#7429D0"
+foreground = "#FFFFFF"
+
+[light.status.info]
+background = "#E1EAFE"
+foreground = "#214C97"
+
+[light.status.success]
+background = "#E4F1E0"
+foreground = "#30632B"
+
+[light.status.warning]
+background = "#FCEDD9"
+foreground = "#825116"
+
+[light.status.error]
+background = "#F9DCE3"
+foreground = "#97213A"
+
+[light.progress]
+track = "#BCC0CC"
+fill = "#7429D0"
+
+[light.toggle]
+track_on = "#7429D0"
+track_off = "#74778E"
+thumb_on = "#FFFFFF"
+thumb_off = "#FFFFFF"
+
+[light.effect]
+scrim = "#202234"
+shadow = "#33202234"
+
+[dark.surface]
+panel = "#1E1E2E"
+floating = "#313244"
+inset = "#181825"
+control = "#292C3C"
+inverse = "#EFF1F5"
+
+[dark.content]
+primary = "#CDD6F4"
+secondary = "#BAC2DE"
+disabled = "#A6ADC8"
+on_inverse = "#303446"
+
+[dark.border]
+subtle = "#45475A"
+control = "#8C91AA"
+
+[dark.focus]
+ring = "#89B4FA"
+ring_on_inverse = "#1E58C5"
+
+[dark.interaction]
+background_hover = "#3B3E52"
+background_pressed = "#45475A"
+background_disabled = "#3B3E52"
+
+[dark.action.primary]
+background = "#CBA6F7"
+background_hover = "#D7B9F8"
+background_pressed = "#E3CEF9"
+foreground = "#2A193D"
+
+[dark.action.destructive]
+background = "#F38BA8"
+background_hover = "#F7A1B6"
+background_pressed = "#F8B2C4"
+foreground = "#471D2B"
+
+[dark.selection.item]
+background = "#38304F"
+foreground = "#E7D9F9"
+indicator = "#CBA6F7"
+
+[dark.selection.text]
+background = "#CBA6F7"
+foreground = "#2A193D"
+
+[dark.status.info]
+background = "#313B58"
+foreground = "#B1CDFF"
+
+[dark.status.success]
+background = "#293C37"
+foreground = "#A6E3A1"
+
+[dark.status.warning]
+background = "#433928"
+foreground = "#F9E2AF"
+
+[dark.status.error]
+background = "#4B2E43"
+foreground = "#FBB1C6"
+
+[dark.progress]
+track = "#585B70"
+fill = "#CBA6F7"
+
+[dark.toggle]
+track_on = "#CBA6F7"
+track_off = "#8C91AA"
+thumb_on = "#2A193D"
+thumb_off = "#181825"
+
+[dark.effect]
+scrim = "#000000"
 shadow = "#60000000"

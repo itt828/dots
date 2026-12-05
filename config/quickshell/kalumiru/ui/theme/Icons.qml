@@ -3,11 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 QtObject {
-    readonly property string fontFamily: regularFont.name
-    readonly property FontLoader regularFont: FontLoader {
-        source: "../../assets/fonts/Phosphor.ttf"
-    }
-
     readonly property string batteryCharging: "\ue0ba"
     readonly property string batteryFull: "\ue0c0"
     readonly property string batteryHigh: "\ue0c2"

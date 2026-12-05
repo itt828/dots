@@ -10,7 +10,7 @@ import qs.ui.theme
 ColumnLayout {
     id: root
     required property var volumeService
-    spacing: 9
+    spacing: Tokens.space.md
 
     component Level: RowLayout {
         id: level
@@ -22,7 +22,7 @@ ColumnLayout {
         signal muteRequested
 
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         QsButton {
             icon: level.icon
@@ -104,7 +104,7 @@ ColumnLayout {
             QsButton {
                 text: "切り替え"
                 implicitHeight: 30
-                horizontalPadding: 8
+                horizontalPadding: Tokens.space.md
                 onClicked: root.volumeService.toggleProfile()
             }
         }

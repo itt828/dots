@@ -6,11 +6,11 @@ import qs.ui.widgets
 
 ColumnLayout {
     Layout.fillWidth: true
-    spacing: 12
+    spacing: Tokens.space.lg
 
     QsPanelCard {
-        padding: 14
-        spacing: 12
+        padding: Tokens.space.lg
+        spacing: Tokens.space.lg
 
         QsSectionLabel {
             text: "QsSummaryCard"
@@ -32,7 +32,7 @@ ColumnLayout {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space.md
 
             QsSummaryCard {
                 title: titleText.text
@@ -69,8 +69,8 @@ ColumnLayout {
     }
 
     QsPanelCard {
-        padding: 14
-        spacing: 12
+        padding: Tokens.space.lg
+        spacing: Tokens.space.lg
 
         QsSectionLabel {
             text: "QsProgressBar"
@@ -87,19 +87,19 @@ ColumnLayout {
 
         Flow {
             Layout.fillWidth: true
-            spacing: 16
+            spacing: Tokens.space.xl
 
             QsBarValue {
                 iconName: Icons.volumeMedium
                 value: 0.4
-                progressColor: Theme.textPrimary
+                progressColor: Colors.progress.fill
             }
 
             QsCircularValue {
                 iconName: Icons.batteryHigh
                 value: 0.8
-                progressColor: Theme.mustard800
-                trackColor: Theme.borderPrimary
+                progressColor: Colors.progress.fill
+                trackColor: Colors.progress.track
             }
         }
 
@@ -114,12 +114,13 @@ ColumnLayout {
         }
 
         QsMarqueeText {
+            font.weight: Tokens.font.weight.regular
             Layout.fillWidth: true
             Layout.maximumWidth: 200
             text: sampleText.text
-            color: Theme.textPrimary
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeBody
+            color: Colors.content.primary
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.body
         }
     }
 }

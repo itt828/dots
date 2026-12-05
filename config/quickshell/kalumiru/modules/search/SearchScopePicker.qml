@@ -12,7 +12,7 @@ Flow {
 
     signal categorySelected(string category)
 
-    spacing: 5
+    spacing: Tokens.space.xs
     Repeater {
         model: root.categories
         delegate: Rectangle {
@@ -21,24 +21,27 @@ Flow {
             required property var modelData
             implicitWidth: categoryText.implicitWidth + (root.compact ? 8 : 16)
             implicitHeight: 27
-            radius: 7
-            color: root.selectedCategory === modelData.key ? Theme.mustard200 : categoryArea.containsMouse ? Theme.hover : Theme.bgTertiary
+            border.color: root.selectedCategory === modelData.key ? Colors.selection.item.indicator : "transparent"
+            border.width: Tokens.stroke.border
+            radius: Tokens.corner.sm
+            color: root.selectedCategory === modelData.key ? Colors.selection.item.background : categoryArea.containsMouse ? Colors.interaction.backgroundHover : Colors.surface.inset
             scale: categoryArea.pressed ? 0.96 : 1
             Behavior on scale {
                 QsNumberAnimation {
-                    duration: Theme.motionFast
+                    duration: Tokens.motion.fast
                 }
             }
             Text {
                 id: categoryText
+                font.weight: Tokens.font.weight.regular
                 anchors.centerIn: parent
                 text: {
                     const category = categoryChip.modelData;
                     return category.prefix ? category.prefix + "  " + category.label : category.label;
                 }
-                color: root.selectedCategory === categoryChip.modelData.key ? Theme.mustard800 : Theme.textSecondary
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
+                color: root.selectedCategory === categoryChip.modelData.key ? Colors.selection.item.foreground : Colors.content.secondary
+                font.family: Tokens.font.family.ui
+                font.pixelSize: Tokens.font.size.label
             }
             MouseArea {
                 id: categoryArea

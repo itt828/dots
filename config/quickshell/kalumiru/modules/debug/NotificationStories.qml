@@ -14,8 +14,8 @@ QsPanelCard {
     property bool autoDismiss: false
     property bool actionInvoked: false
 
-    padding: 14
-    spacing: 12
+    padding: Tokens.space.lg
+    spacing: Tokens.space.lg
 
     function showPopup(): void {
         actionInvoked = false;
@@ -50,8 +50,8 @@ QsPanelCard {
     Rectangle {
         Layout.fillWidth: true
         implicitHeight: popup.implicitHeight + 32
-        radius: Theme.radius
-        color: Theme.bgPrimary
+        radius: Tokens.corner.md
+        color: Colors.surface.panel
         clip: true
 
         QsSectionLabel {
@@ -62,8 +62,7 @@ QsPanelCard {
 
         QsWindowShadow {
             surface: popup
-            blur: 16
-            offset: Qt.vector2d(0, 8)
+            preset: Tokens.shadow.toast
         }
 
         NotificationUi.NotificationPopup {
@@ -71,7 +70,7 @@ QsPanelCard {
 
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: 12
+            anchors.margins: Tokens.space.lg
             width: Math.max(1, Math.min(382, parent.width - 24))
             notification: demo
             shown: root.previewActive && root.visible && root.popupShown
@@ -81,7 +80,7 @@ QsPanelCard {
 
     Flow {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         QsButton {
             text: "再表示"
@@ -102,9 +101,9 @@ QsPanelCard {
 
     GridLayout {
         Layout.fillWidth: true
-        columns: width >= 440 ? 2 : 1
-        columnSpacing: 10
-        rowSpacing: 8
+        columns: width >= 440 ? Tokens.stroke.focus : Tokens.stroke.border
+        columnSpacing: Tokens.space.base
+        rowSpacing: Tokens.space.md
 
         StoryTextField {
             id: appNameField
@@ -137,19 +136,19 @@ QsPanelCard {
             text: "コンポーネントのプレビューを更新しました。\n自動消去を有効にすると、通知にマウスを重ねてカウントダウンを一時停止できます。"
             textFormat: TextEdit.PlainText
             wrapMode: TextEdit.Wrap
-            padding: 9
-            color: Theme.ink
-            selectionColor: Theme.accent
-            selectedTextColor: Theme.ink
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeBody
+            padding: Tokens.space.md
+            color: Colors.content.primary
+            selectionColor: Colors.selection.text.background
+            selectedTextColor: Colors.selection.text.foreground
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.body
             Accessible.name: "通知本文"
 
             background: Rectangle {
-                radius: Theme.radiusSmall
-                color: Theme.bgPrimary
-                border.color: bodyField.activeFocus ? Theme.focus : Theme.borderPrimary
-                border.width: bodyField.activeFocus ? 2 : 1
+                radius: Tokens.corner.sm
+                color: Colors.surface.panel
+                border.color: bodyField.activeFocus ? Colors.focus.ring : Colors.border.subtle
+                border.width: bodyField.activeFocus ? Tokens.stroke.focus : Tokens.stroke.border
             }
         }
     }

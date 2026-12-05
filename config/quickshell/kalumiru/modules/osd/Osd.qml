@@ -142,16 +142,16 @@ Scope {
             WlrLayershell.namespace: "kalumiru:osd"
             BackgroundEffect.blurRegion: Region {
                 item: osdContent.blurActive ? osdContent : null
-                radius: Theme.radiusLarge
+                radius: Tokens.corner.xxl
             }
-            implicitWidth: 320 + Theme.windowShadowPadding * 2
-            implicitHeight: 94 + Theme.windowShadowPadding * 2
+            implicitWidth: 320 + Tokens.shadow.window.padding * 2
+            implicitHeight: 94 + Tokens.shadow.window.padding * 2
 
             anchors {
                 bottom: true
             }
             margins {
-                bottom: 64 - Theme.windowShadowPadding
+                bottom: 64 - Tokens.shadow.window.padding
             }
 
             mask: Region {
@@ -169,38 +169,38 @@ Scope {
                 entryX: 0
                 entryY: 12
                 anchors.fill: parent
-                anchors.margins: Theme.windowShadowPadding
-                color: Theme.glassPopup
-                radius: Theme.radiusLarge
-                border.color: Theme.glassOutline
-                border.width: 1
+                anchors.margins: Tokens.shadow.window.padding
+                color: Colors.withAlpha(Colors.surface.floating, Tokens.material.floatingOpacity)
+                radius: Tokens.corner.xxl
+                border.color: Colors.withAlpha(Colors.border.subtle, Tokens.material.floatingBorderOpacity)
+                border.width: Tokens.stroke.border
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.margins: 16
-                    spacing: 14
+                    anchors.margins: Tokens.space.xl
+                    spacing: Tokens.space.lg
 
                     QsIcon {
                         icon: root.icon
-                        size: 28
-                        color: Theme.mustard800
+                        size: Tokens.icon.xl
+                        color: Colors.progress.fill
                         Layout.preferredWidth: 32
                     }
 
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 5
+                        spacing: Tokens.space.xs
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Tokens.space.md
 
                             Text {
                                 text: root.title
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeBody
-                                font.bold: true
-                                color: Theme.textPrimary
+                                font.family: Tokens.font.family.ui
+                                font.pixelSize: Tokens.font.size.body
+                                font.weight: Tokens.font.weight.bold
+                                color: Colors.content.primary
                             }
 
                             Item {
@@ -208,20 +208,22 @@ Scope {
                             }
 
                             Text {
+                                font.weight: Tokens.font.weight.regular
                                 visible: root.showLevel
                                 text: Math.round(root.value * 100) + "%"
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeBody
-                                color: Theme.textPrimary
+                                font.family: Tokens.font.family.ui
+                                font.pixelSize: Tokens.font.size.body
+                                color: Colors.content.primary
                             }
                         }
 
                         QsMarqueeText {
+                            font.weight: Tokens.font.weight.regular
                             visible: root.detail !== ""
                             text: root.detail
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: Theme.textSecondary
+                            font.family: Tokens.font.family.ui
+                            font.pixelSize: Tokens.font.size.label
+                            color: Colors.content.secondary
                             Layout.fillWidth: true
                         }
 
@@ -229,8 +231,8 @@ Scope {
                             visible: root.showLevel
                             Layout.fillWidth: true
                             Layout.preferredHeight: 6
-                            radius: 3
-                            color: Theme.pressed
+                            radius: Tokens.corner.xs
+                            color: Colors.progress.track
 
                             Rectangle {
                                 width: parent.width * Math.max(0, Math.min(1, root.value))
@@ -239,7 +241,7 @@ Scope {
                                 }
                                 height: parent.height
                                 radius: parent.radius
-                                color: Theme.mustard800
+                                color: Colors.progress.fill
                             }
                         }
                     }

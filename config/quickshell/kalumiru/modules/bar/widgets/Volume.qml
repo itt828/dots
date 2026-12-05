@@ -9,12 +9,12 @@ Rectangle {
     implicitHeight: 36
     width: implicitWidth
     height: implicitHeight
-    radius: 8
+    radius: Tokens.corner.md
     color: "transparent"
     scale: area.pressed ? 0.94 : 1
     Behavior on scale {
         QsNumberAnimation {
-            duration: Theme.motionFast
+            duration: Tokens.motion.fast
         }
     }
 

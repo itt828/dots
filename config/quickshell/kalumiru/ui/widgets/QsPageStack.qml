@@ -9,7 +9,7 @@ Item {
     property int currentIndex: 0
     property bool animate: true
     property var navigationOrder: []
-    readonly property bool motionActive: animate && Theme.motionEnabled
+    readonly property bool motionActive: animate && Tokens.motion.enabled
 
     property int selectedIndex: -1
     property int previousIndex: -1

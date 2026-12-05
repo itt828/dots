@@ -13,7 +13,7 @@ Item {
     property bool hoverBackground: true
     property bool hovered: pointer.hovered
     property int maximumTextWidth: 184
-    property color color: Theme.ink
+    property color color: Colors.content.primary
     Behavior on color {
         QsColorAnimation {}
     }
@@ -28,19 +28,19 @@ Item {
     }
 
     QsHoverBackground {
-        anchors.margins: -3
+        anchors.margins: -Tokens.space.xs
         hovered: root.hoverBackground && root.hovered
     }
 
     RowLayout {
         id: layout
         anchors.fill: parent
-        spacing: 8
+        spacing: Tokens.space.md
 
         QsIcon {
             id: iconItem
             color: root.color
-            size: 20
+            size: Tokens.icon.md
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -48,9 +48,9 @@ Item {
             id: textItem
             hovered: root.hovered
             color: root.color
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSizeBody
-            font.weight: Font.Medium
+            font.family: Tokens.font.family.ui
+            font.pixelSize: Tokens.font.size.body
+            font.weight: Tokens.font.weight.medium
             Layout.maximumWidth: root.maximumTextWidth
             visible: text !== ""
             Layout.alignment: Qt.AlignVCenter

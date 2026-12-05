@@ -53,20 +53,20 @@ ColumnLayout {
     ] : [])
     readonly property int outputSelection: outputChoices.findIndex(item => item.value === SettingsService.targetScreens.join(","))
 
-    spacing: 9
+    spacing: Tokens.space.md
 
     GridLayout {
         id: body
         Layout.fillWidth: true
         columns: root.width < 380 ? 1 : 2
-        columnSpacing: 10
-        rowSpacing: 8
+        columnSpacing: Tokens.space.base
+        rowSpacing: Tokens.space.md
 
         Flow {
             Layout.fillWidth: body.columns === 1
             Layout.preferredWidth: body.columns === 2 ? 110 : root.width
             Layout.alignment: Qt.AlignTop
-            spacing: 4
+            spacing: Tokens.space.xs
 
             Repeater {
                 model: root.sections
@@ -74,12 +74,11 @@ ColumnLayout {
                     required property var modelData
                     width: body.columns === 2 ? 110 : implicitWidth
                     implicitHeight: 31
-                    horizontalPadding: 5
+                    horizontalPadding: Tokens.space.xs
                     labelSize: 11
                     text: modelData.label
                     variant: QsButton.Ghost
                     highlighted: root.currentSection === modelData.key
-                    highlightColor: Theme.mustard200
                     checkable: true
                     onClicked: ControlCenterService.settingsSection = modelData.key
                 }
@@ -102,7 +101,7 @@ ColumnLayout {
         id: displaySettings
 
         ColumnLayout {
-            spacing: 8
+            spacing: Tokens.space.md
 
             QsSectionLabel {
                 text: "接続中のディスプレイ"
@@ -167,7 +166,7 @@ ColumnLayout {
         ColumnLayout {
             readonly property bool modalDialogOpen: wallpaperDialog.visible
 
-            spacing: 8
+            spacing: Tokens.space.md
             onEnabledChanged: if (!enabled && wallpaperDialog.visible)
                 wallpaperDialog.reject()
 
@@ -252,7 +251,7 @@ ColumnLayout {
                     QsButton {
                         text: "画像を選ぶ"
                         implicitHeight: 32
-                        horizontalPadding: 7
+                        horizontalPadding: Tokens.space.sm
                         labelSize: 11
                         enabled: AppearanceService.canSetWallpaper
                         onClicked: wallpaperDialog.open()
@@ -278,7 +277,7 @@ ColumnLayout {
         id: searchSettings
 
         ColumnLayout {
-            spacing: 8
+            spacing: Tokens.space.md
 
             QsSectionLabel {
                 text: "検索対象のプレフィックス"
@@ -296,7 +295,7 @@ ColumnLayout {
                             text: searchRow.modelData.prefix
                             toolTip: searchRow.modelData.label + "を検索"
                             implicitHeight: 27
-                            horizontalPadding: 9
+                            horizontalPadding: Tokens.space.md
                             onClicked: {
                                 ControlCenterService.visible = false;
                                 SearchService.openOnOutput(root.outputName, searchRow.modelData.key);
@@ -317,7 +316,7 @@ ColumnLayout {
                         text: "開く"
                         toolTip: "クリップボード履歴を開く"
                         implicitHeight: 27
-                        horizontalPadding: 9
+                        horizontalPadding: Tokens.space.md
                         onClicked: ClipboardHistoryService.openOnOutput(root.outputName, "")
                     }
                 }
@@ -329,7 +328,7 @@ ColumnLayout {
         id: notificationSettings
 
         ColumnLayout {
-            spacing: 8
+            spacing: Tokens.space.md
 
             QsSectionLabel {
                 text: "通知ポップアップ"
@@ -378,7 +377,7 @@ ColumnLayout {
                 text: "サンプル通知を表示"
                 icon: Icons.bell
                 labelSize: 11
-                horizontalPadding: 8
+                horizontalPadding: Tokens.space.md
                 onClicked: NotificationService.preview()
             }
         }
@@ -388,7 +387,7 @@ ColumnLayout {
         id: powerSettings
 
         ColumnLayout {
-            spacing: 10
+            spacing: Tokens.space.base
 
             LidSettings {
                 Layout.fillWidth: true

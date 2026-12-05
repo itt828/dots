@@ -7,8 +7,8 @@ Rectangle {
     signal toggled(bool checked)
     implicitWidth: 36
     implicitHeight: 20
-    radius: 10
-    color: enabled ? (checked ? Theme.accent : Theme.border) : Theme.disabled
+    radius: height / 2
+    color: enabled ? (checked ? Colors.toggle.trackOn : Colors.toggle.trackOff) : Colors.interaction.backgroundDisabled
     opacity: enabled ? 1 : 0.4
     Behavior on color {
         QsColorAnimation {}
@@ -17,8 +17,15 @@ Rectangle {
         QsNumberAnimation {}
     }
     activeFocusOnTab: true
-    border.width: activeFocus ? 2 : 0
-    border.color: Theme.focus
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -Tokens.stroke.focusOutset
+        radius: root.radius + Tokens.stroke.focusOutset
+        visible: root.activeFocus
+        color: "transparent"
+        border.width: Tokens.stroke.focus
+        border.color: Colors.focus.ring
+    }
     function toggle() {
         toggled(!checked);
     }
@@ -27,12 +34,12 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 16
         height: 16
-        radius: 8
-        color: Theme.surface
+        radius: height / 2
+        color: !root.enabled ? Colors.content.disabled : root.checked ? Colors.toggle.thumbOn : Colors.toggle.thumbOff
         scale: area.pressed ? 0.9 : 1
         Behavior on scale {
             QsNumberAnimation {
-                duration: Theme.motionFast
+                duration: Tokens.motion.fast
             }
         }
         Behavior on color {

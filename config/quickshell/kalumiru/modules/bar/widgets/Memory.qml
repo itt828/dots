@@ -18,7 +18,5 @@ Item {
         iconName: Icons.ram
         showLabel: true
         labelText: memoryService.label
-        progressColor: Theme.textPrimary
-        trackColor: Theme.border
     }
 }

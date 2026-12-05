@@ -10,7 +10,7 @@ Item {
     opacity: reveal
     Behavior on reveal {
         QsNumberAnimation {
-            duration: Theme.motionFast
+            duration: Tokens.motion.fast
         }
     }
     implicitWidth: label.implicitWidth + 20
@@ -24,16 +24,17 @@ Item {
     Rectangle {
         id: background
         anchors.fill: parent
-        color: Theme.hover
-        radius: 8
+        color: Colors.surface.inverse
+        radius: Tokens.corner.md
     }
     Text {
         id: label
+        font.weight: Tokens.font.weight.regular
         anchors.centerIn: parent
         text: root.text
-        color: Theme.textPrimary
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
+        color: Colors.content.onInverse
+        font.family: Tokens.font.family.ui
+        font.pixelSize: Tokens.font.size.label
     }
     Timer {
         id: delay

@@ -57,29 +57,39 @@ ListView {
     currentIndex: count > 0 ? root.selectedIndex : -1
     onCurrentIndexChanged: if (root.panelShown && currentIndex >= 0)
         positionViewAtIndex(currentIndex, ListView.Contain)
-    highlightMoveDuration: Theme.motionFast
-    highlightResizeDuration: Theme.motionFast
+    highlightMoveDuration: Tokens.motion.fast
+    highlightResizeDuration: Tokens.motion.fast
     highlightMoveVelocity: -1
     highlightResizeVelocity: -1
     highlight: Rectangle {
-        radius: 12
-        color: Theme.mustard200
+        radius: Tokens.corner.lg
+        color: Colors.selection.item.background
         z: 0
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: 3
+            height: parent.height / 2
+            radius: width / 2
+            color: Colors.selection.item.indicator
+        }
     }
 
     clip: true
-    spacing: 3
+    spacing: Tokens.space.xs
     model: results
     Controls.ScrollBar.vertical: Controls.ScrollBar {
         policy: Controls.ScrollBar.AsNeeded
     }
     Text {
+        font.weight: Tokens.font.weight.regular
         anchors.centerIn: parent
         visible: root.results.length === 0
         text: root.searching ? "検索中…" : root.hasQuery ? "候補が見つかりません" : root.emptyText
-        color: Theme.textSecondary
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSizeBody
+        color: Colors.content.secondary
+        font.family: Tokens.font.family.ui
+        font.pixelSize: Tokens.font.size.body
     }
     delegate: Rectangle {
         id: resultRow
@@ -88,20 +98,20 @@ ListView {
         required property int index
         width: root.width
         height: root.rowHeight(modelData)
-        radius: 12
-        color: root.selectedIndex !== index && resultArea.containsMouse ? Theme.hover : "transparent"
+        radius: Tokens.corner.lg
+        color: root.selectedIndex !== index && resultArea.containsMouse ? Colors.interaction.backgroundHover : "transparent"
 
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 10
+            anchors.leftMargin: Tokens.space.base
+            anchors.rightMargin: Tokens.space.base
+            spacing: Tokens.space.base
             Rectangle {
                 Layout.preferredWidth: 34
                 Layout.preferredHeight: 34
                 visible: !resultRow.modelData.preview
-                radius: 12
-                color: Theme.hover
+                radius: Tokens.corner.lg
+                color: Colors.surface.inset
                 Image {
                     id: appIcon
                     anchors.centerIn: parent
@@ -116,16 +126,16 @@ ListView {
                     anchors.centerIn: parent
                     visible: resultRow.modelData.kind !== "app" || appIcon.status === Image.Error
                     icon: root.resultIcon(resultRow.modelData.kind, resultRow.modelData.value)
-                    size: 18
-                    color: Theme.mustard800
+                    size: Tokens.icon.md
+                    color: root.selectedIndex === resultRow.index ? Colors.selection.item.foreground : Colors.content.primary
                 }
             }
             Rectangle {
                 Layout.preferredWidth: 100
                 Layout.preferredHeight: 70
                 visible: !!resultRow.modelData.preview
-                radius: 12
-                color: Theme.hover
+                radius: Tokens.corner.lg
+                color: Colors.surface.inset
                 clip: true
                 Image {
                     anchors.fill: parent
@@ -136,27 +146,31 @@ ListView {
             }
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 1
+                spacing: Tokens.space.xxs
                 QsMarqueeText {
+                    font.weight: Tokens.font.weight.regular
                     Layout.fillWidth: true
                     text: resultRow.modelData.title
-                    color: Theme.textPrimary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeBody
+                    color: root.selectedIndex === resultRow.index ? Colors.selection.item.foreground : Colors.content.primary
+                    font.family: Tokens.font.family.ui
+                    font.pixelSize: Tokens.font.size.body
                 }
                 QsMarqueeText {
+                    font.weight: Tokens.font.weight.regular
                     Layout.fillWidth: true
                     text: resultRow.modelData.subtitle
-                    color: Theme.textSecondary
+                    color: Colors.content.secondary
                     elideMode: Text.ElideMiddle
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
+                    font.family: Tokens.font.family.ui
+                    font.pixelSize: Tokens.font.size.label
                 }
             }
             Text {
+                font.family: Tokens.font.family.ui
+                font.weight: Tokens.font.weight.regular
                 text: root.resultLabel(resultRow.modelData.kind)
-                color: Theme.textSecondary
-                font.pixelSize: Theme.fontSizeSmall
+                color: Colors.content.secondary
+                font.pixelSize: Tokens.font.size.label
             }
         }
         MouseArea {

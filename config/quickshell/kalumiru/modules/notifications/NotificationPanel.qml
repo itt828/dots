@@ -63,15 +63,15 @@ Scope {
                 anchors {
                     top: parent.top
                     right: parent.right
-                    topMargin: Theme.belowBar
-                    rightMargin: Theme.popupInset
+                    topMargin: Tokens.layout.panelTop
+                    rightMargin: Tokens.layout.panelInset
                 }
-                width: Math.max(1, Math.min(Theme.controlWidth, window.modelData.width - 2 * Theme.popupInset))
+                width: Math.max(1, Math.min(Tokens.layout.panelWidth, window.modelData.width - 2 * Tokens.layout.panelInset))
                 height: Math.max(1, Math.min(window.modelData.height - anchors.topMargin - 16, 162 + NotificationService.history.count * 100))
-                color: Theme.glassPanel
-                radius: 22
-                border.color: Theme.glassOutline
-                border.width: 1
+                color: Colors.withAlpha(Colors.surface.floating, Tokens.material.floatingOpacity)
+                radius: Tokens.corner.xxl
+                border.color: Colors.withAlpha(Colors.border.subtle, Tokens.material.floatingBorderOpacity)
+                border.width: Tokens.stroke.border
                 Behavior on height {
                     enabled: notificationContent.shown && notificationContent.progress >= 0.99
                     QsNumberAnimation {}
@@ -84,22 +84,24 @@ Scope {
                 }
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 18
-                    spacing: 14
+                    anchors.margins: Tokens.space.xl
+                    spacing: Tokens.space.lg
                     RowLayout {
                         Layout.fillWidth: true
                         ColumnLayout {
                             Text {
                                 text: "通知"
-                                color: Theme.textPrimary
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 22
-                                font.bold: true
+                                color: Colors.content.primary
+                                font.family: Tokens.font.family.ui
+                                font.pixelSize: Tokens.font.size.title
+                                font.weight: Tokens.font.weight.bold
                             }
                             Text {
+                                font.pixelSize: Tokens.font.size.body
+                                font.weight: Tokens.font.weight.regular
                                 text: NotificationService.history.count + " 件の通知"
-                                color: Theme.textSecondary
-                                font.family: Theme.fontFamily
+                                color: Colors.content.secondary
+                                font.family: Tokens.font.family.ui
                             }
                         }
                         Item {

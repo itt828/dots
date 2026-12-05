@@ -5,6 +5,7 @@ import Quickshell.Services.Mpris
 import qs.modules.bar.widgets as BarUi
 import qs.modules.controlcenter.widgets as CenterUi
 import qs.ui.widgets
+import qs.ui.theme
 
 QsPanelCard {
     id: root
@@ -13,8 +14,8 @@ QsPanelCard {
     property bool narrowCapsule: false
     property bool showControl: true
 
-    padding: 14
-    spacing: 12
+    padding: Tokens.space.lg
+    spacing: Tokens.space.lg
 
     component PreviewTrack: QtObject {
         required property string title
@@ -126,7 +127,7 @@ QsPanelCard {
 
     Flow {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         QsButton {
             text: "バーを最小幅に"

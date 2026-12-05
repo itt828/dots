@@ -11,31 +11,33 @@ Rectangle {
 
     Layout.fillWidth: true
     height: 40
-    color: mouseArea.pressed ? Theme.mustard200 : mouseArea.containsMouse ? Theme.hover : "transparent"
-    radius: 6
+    color: mouseArea.pressed ? Colors.interaction.backgroundPressed : mouseArea.containsMouse ? Colors.interaction.backgroundHover : "transparent"
+    radius: Tokens.corner.sm
     scale: mouseArea.pressed ? 0.97 : 1
     Behavior on scale {
         QsNumberAnimation {
-            duration: Theme.motionFast
+            duration: Tokens.motion.fast
         }
     }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-        spacing: 10
+        anchors.leftMargin: Tokens.space.base
+        anchors.rightMargin: Tokens.space.base
+        spacing: Tokens.space.base
 
         QsIcon {
             icon: root.icon
-            size: 16
+            size: Tokens.icon.sm
             visible: root.icon !== ""
         }
 
         Text {
-            font.family: Theme.fontFamily
+            font.pixelSize: Tokens.font.size.body
+            font.weight: Tokens.font.weight.regular
+            font.family: Tokens.font.family.ui
             text: root.text
-            color: Theme.textPrimary
+            color: Colors.content.primary
             Layout.fillWidth: true
         }
     }

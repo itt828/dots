@@ -46,8 +46,8 @@ Scope {
             required property var modelData
             readonly property int currentPage: ControlCenterService.requestedPage
             readonly property bool compact: surface.width < 405
-            readonly property int padding: compact ? 12 : 18
-            readonly property int topInset: Theme.belowBar
+            readonly property int padding: compact ? Tokens.space.lg : Tokens.space.xl
+            readonly property int topInset: Tokens.layout.panelTop
             readonly property bool modalDialogOpen: content.selectedPage?.modalDialogOpen ?? false
 
             screen: modelData
@@ -87,16 +87,16 @@ Scope {
                     top: parent.top
                     topMargin: panel.topInset
                     right: parent.right
-                    rightMargin: Theme.popupInset
+                    rightMargin: Tokens.layout.panelInset
                 }
                 entryX: 10
                 entryY: -15
-                width: Math.max(1, Math.min(Theme.controlWidth, panel.modelData.width - Theme.popupInset * 2))
+                width: Math.max(1, Math.min(Tokens.layout.panelWidth, panel.modelData.width - Tokens.layout.panelInset * 2))
                 height: Math.max(1, Math.min(panel.modelData.height - anchors.topMargin - 24, panel.padding * 2 + header.implicitHeight + nav.implicitHeight + content.implicitHeight + 24))
-                color: Theme.surface
-                radius: Theme.radiusLarge
-                border.color: Theme.borderPrimary
-                border.width: 1
+                color: Colors.surface.panel
+                radius: Tokens.corner.xxl
+                border.color: Colors.border.subtle
+                border.width: Tokens.stroke.border
                 clip: true
                 Behavior on height {
                     enabled: surface.shown && surface.progress >= 0.99
@@ -114,31 +114,32 @@ Scope {
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: panel.padding
-                    spacing: 12
+                    spacing: Tokens.space.lg
 
                     RowLayout {
                         id: header
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: Tokens.space.md
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 3
+                            spacing: Tokens.space.xs
 
                             QsMarqueeText {
                                 Layout.fillWidth: true
                                 text: "コントロールセンター"
-                                color: Theme.ink
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 21
-                                font.weight: Font.Bold
+                                color: Colors.content.primary
+                                font.family: Tokens.font.family.ui
+                                font.pixelSize: Tokens.font.size.title
+                                font.weight: Tokens.font.weight.bold
                             }
                             QsMarqueeText {
+                                font.weight: Tokens.font.weight.regular
                                 Layout.fillWidth: true
                                 text: OutputService.label(panel.modelData)
-                                color: Theme.muted
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeSmall
+                                color: Colors.content.secondary
+                                font.family: Tokens.font.family.ui
+                                font.pixelSize: Tokens.font.size.label
                             }
                         }
 
@@ -161,9 +162,9 @@ Scope {
                         id: nav
                         Layout.fillWidth: true
                         implicitHeight: 40
-                        radius: 12
-                        color: Theme.bgTertiary
-                        border.color: Theme.borderPrimary
+                        radius: Tokens.corner.lg
+                        color: Colors.surface.inset
+                        border.color: Colors.border.subtle
 
                         readonly property int tabIndex: root.tabs.findIndex(tab => tab.page === panel.currentPage)
                         readonly property Item selectedTab: tabIndex < 0 ? null : tabButtons.itemAt(tabIndex)
@@ -174,8 +175,10 @@ Scope {
                             y: 4
                             width: nav.selectedTab?.width ?? 0
                             height: nav.height - 8
-                            radius: 8
-                            color: Theme.bgSecondary
+                            radius: Tokens.corner.md
+                            color: Colors.selection.item.background
+                            border.width: Tokens.stroke.border
+                            border.color: Colors.selection.item.indicator
 
                             Behavior on x {
                                 QsNumberAnimation {}
@@ -188,8 +191,8 @@ Scope {
                         RowLayout {
                             id: tabRow
                             anchors.fill: parent
-                            anchors.margins: 4
-                            spacing: 3
+                            anchors.margins: Tokens.space.xs
+                            spacing: Tokens.space.xs
 
                             Repeater {
                                 id: tabButtons
@@ -200,12 +203,12 @@ Scope {
                                     Layout.minimumWidth: 0
                                     Layout.fillHeight: true
                                     text: modelData.label
-                                    horizontalPadding: panel.compact ? 1 : 6
-                                    labelSize: panel.compact ? 10 : 12
+                                    horizontalPadding: panel.compact ? Tokens.space.xxs : Tokens.space.sm
+                                    labelSize: panel.compact ? Tokens.font.size.caption : Tokens.font.size.label
                                     variant: QsButton.Ghost
                                     checkable: true
                                     highlighted: panel.currentPage === modelData.page
-                                    highlightColor: "transparent"
+                                    drawSelectionBackground: false
                                     onClicked: ControlCenterService.requestedPage = modelData.page
                                 }
                             }
@@ -246,7 +249,7 @@ Scope {
                                 ScrollPage {
                                     ColumnLayout {
                                         Layout.fillWidth: true
-                                        spacing: 12
+                                        spacing: Tokens.space.lg
                                         TimerStopwatch {
                                             Layout.fillWidth: true
                                         }

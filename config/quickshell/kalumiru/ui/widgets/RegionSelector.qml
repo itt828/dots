@@ -31,7 +31,7 @@ Scope {
 
             screen: modelData
             visible: root.active
-            color: Theme.withAlpha(Theme.textPrimary, root.dimOpacity)
+            color: Colors.withAlpha(Colors.effect.scrim, Colors.effect.scrim.a * root.dimOpacity)
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             anchors {
@@ -47,22 +47,30 @@ Scope {
                 width: Math.abs(selector.currentX - selector.startX)
                 height: Math.abs(selector.currentY - selector.startY)
                 visible: selectionArea.pressed
-                color: Theme.withAlpha(Theme.mustard800, root.selectionOpacity)
-                border.color: Theme.mustard800
+                color: Colors.withAlpha(Colors.selection.item.background, Colors.selection.item.background.a * root.selectionOpacity)
+                border.color: Colors.selection.item.indicator
                 border.width: root.selectionBorderWidth
             }
 
-            Text {
+            Rectangle {
                 anchors {
                     top: parent.top
-                    topMargin: 32
+                    topMargin: Tokens.space.xxxl
                     horizontalCenter: parent.horizontalCenter
                 }
-                text: root.prompt
-                font: root.promptFont
-                color: Theme.surface
-                style: Text.Outline
-                styleColor: "#80000000"
+                implicitWidth: instruction.implicitWidth + 24
+                implicitHeight: instruction.implicitHeight + 12
+                radius: Tokens.corner.md
+                color: Colors.surface.inverse
+
+                Text {
+                    id: instruction
+
+                    anchors.centerIn: parent
+                    text: root.prompt
+                    font: root.promptFont
+                    color: Colors.content.onInverse
+                }
             }
 
             MouseArea {

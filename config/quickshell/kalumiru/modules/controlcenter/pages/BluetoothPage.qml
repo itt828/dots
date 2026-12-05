@@ -14,7 +14,7 @@ ColumnLayout {
     readonly property var nearby: bluetoothService.devices.filter(device => !device.paired && !device.connected && !device.blocked)
     readonly property string prompt: bluetoothService.prompt
 
-    spacing: 10
+    spacing: Tokens.space.base
     onVisibleChanged: {
         if (!visible)
             bluetoothService.cancelPairing();
@@ -32,7 +32,7 @@ ColumnLayout {
         QsButton {
             text: entry.busy ? "処理中…" : entry.modelData.connected ? "切断" : entry.modelData.paired ? "接続" : "ペアリング"
             implicitHeight: 30
-            horizontalPadding: 8
+            horizontalPadding: Tokens.space.md
             enabled: !entry.busy && !root.bluetoothService.pairing
             onClicked: {
                 const device = entry.modelData;
@@ -103,7 +103,7 @@ ColumnLayout {
         QsButton {
             text: root.bluetoothService.discovering ? "スキャンを停止" : "スキャン"
             implicitHeight: 30
-            horizontalPadding: 8
+            horizontalPadding: Tokens.space.md
             onClicked: root.bluetoothService.setDiscovering(!root.bluetoothService.discovering)
         }
     }
@@ -123,7 +123,7 @@ ColumnLayout {
             id: request
             visible: root.bluetoothService.pairing
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space.md
 
             QsDetailRow {
                 title: root.bluetoothService.pairingDevice?.name ?? "Bluetooth"
@@ -149,14 +149,16 @@ ColumnLayout {
                 Layout.fillWidth: true
 
                 Text {
+                    font.weight: Tokens.font.weight.regular
                     visible: root.bluetoothService.pairingCode !== ""
                     text: root.bluetoothService.pairingCode
-                    font.family: "monospace"
-                    font.pixelSize: Theme.fontSizeTitle
-                    color: Theme.mustard800
+                    font.family: Tokens.font.family.mono
+                    font.pixelSize: Tokens.font.size.heading
+                    color: Colors.content.primary
                 }
                 Controls.TextField {
                     id: passkey
+                    font: Tokens.font.body
                     visible: root.prompt === "pin" || root.prompt === "passkey"
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
@@ -180,7 +182,7 @@ ColumnLayout {
                 QsButton {
                     text: "キャンセル"
                     implicitHeight: 30
-                    horizontalPadding: 7
+                    horizontalPadding: Tokens.space.sm
                     onClicked: root.bluetoothService.cancelPairing()
                 }
                 QsButton {
@@ -190,7 +192,7 @@ ColumnLayout {
                     text: passkey.visible ? "送信" : "許可"
                     variant: QsButton.Primary
                     implicitHeight: 30
-                    horizontalPadding: 8
+                    horizontalPadding: Tokens.space.md
                     onClicked: root.bluetoothService.answer(passkey.visible ? passkey.text : true)
                 }
             }

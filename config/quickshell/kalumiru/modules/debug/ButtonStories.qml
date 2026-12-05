@@ -12,8 +12,8 @@ QsPanelCard {
     property bool selected: true
     property string lastClicked: "—"
 
-    padding: 14
-    spacing: 12
+    padding: Tokens.space.lg
+    spacing: Tokens.space.lg
 
     component ButtonSample: ColumnLayout {
         id: sample
@@ -25,7 +25,7 @@ QsPanelCard {
         property alias highlighted: control.highlighted
         signal activated
 
-        spacing: 4
+        spacing: Tokens.space.xs
 
         QsButton {
             id: control
@@ -52,7 +52,7 @@ QsPanelCard {
 
     RowLayout {
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space.md
 
         StoryTextField {
             id: buttonLabel
@@ -94,7 +94,7 @@ QsPanelCard {
             id: variants
 
             width: preview.width
-            spacing: 8
+            spacing: Tokens.space.md
 
             ButtonSample {
                 label: "プライマリ"

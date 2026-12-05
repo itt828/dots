@@ -20,36 +20,36 @@ Rectangle {
 
     Layout.fillWidth: true
     implicitHeight: 350
-    color: Theme.surface
-    radius: 14
-    border.color: Theme.border
-    border.width: 1
+    color: Colors.surface.panel
+    radius: Tokens.corner.lg
+    border.color: Colors.border.control
+    border.width: Tokens.stroke.border
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Theme.spacingLarge
-        spacing: 14
+        anchors.margins: Tokens.space.xl
+        spacing: Tokens.space.lg
 
         RowLayout {
             Layout.fillWidth: true
 
             ColumnLayout {
-                spacing: 1
+                spacing: Tokens.space.xxs
 
                 Text {
-                    font.family: Theme.fontFamily
+                    font.family: Tokens.font.family.ui
                     text: Qt.formatDate(root.currentDate, "dddd")
-                    color: Theme.textSecondary
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
+                    color: Colors.content.secondary
+                    font.pixelSize: Tokens.font.size.label
+                    font.weight: Tokens.font.weight.medium
                 }
 
                 Text {
-                    font.family: Theme.fontFamily
+                    font.family: Tokens.font.family.ui
                     text: Qt.formatDate(root.currentDate, "MMMM d")
-                    color: Theme.textPrimary
-                    font.pixelSize: 26
-                    font.weight: Font.DemiBold
+                    color: Colors.content.primary
+                    font.pixelSize: Tokens.font.size.display
+                    font.weight: Tokens.font.weight.semibold
                 }
             }
 
@@ -60,17 +60,17 @@ Rectangle {
             Rectangle {
                 implicitWidth: monthLabel.implicitWidth + 24
                 implicitHeight: 32
-                radius: 16
-                color: Theme.mustard200
+                radius: Tokens.corner.xl
+                color: Colors.surface.inset
 
                 Text {
                     id: monthLabel
-                    font.family: Theme.fontFamily
+                    font.family: Tokens.font.family.ui
                     anchors.centerIn: parent
                     text: Qt.formatDate(root.currentDate, "MMMM yyyy")
-                    color: Theme.mustard800
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.DemiBold
+                    color: Colors.content.primary
+                    font.pixelSize: Tokens.font.size.label
+                    font.weight: Tokens.font.weight.semibold
                 }
             }
         }
@@ -80,22 +80,22 @@ Rectangle {
 
             Layout.fillWidth: true
             columns: 7
-            columnSpacing: 6
+            columnSpacing: Tokens.space.sm
             uniformCellWidths: true
 
             Repeater {
                 model: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
                 delegate: Text {
-                    font.family: Theme.fontFamily
+                    font.family: Tokens.font.family.ui
                     required property string modelData
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: 22
                     text: modelData
-                    color: Theme.textSecondary
-                    font.pixelSize: 10
-                    font.weight: Font.Medium
+                    color: Colors.content.secondary
+                    font.pixelSize: Tokens.font.size.caption
+                    font.weight: Tokens.font.weight.medium
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -108,8 +108,8 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             columns: 7
-            columnSpacing: 6
-            rowSpacing: 5
+            columnSpacing: Tokens.space.sm
+            rowSpacing: Tokens.space.xs
             uniformCellWidths: true
 
             Repeater {
@@ -131,16 +131,16 @@ Rectangle {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: 34
-                    radius: 10
-                    color: isToday ? Theme.mustard800 : dayArea.containsMouse ? Theme.hover : "transparent"
+                    radius: Tokens.corner.md
+                    color: isToday ? Colors.selection.item.background : dayArea.containsMouse ? Colors.interaction.backgroundHover : "transparent"
 
                     Text {
-                        font.family: Theme.fontFamily
+                        font.family: Tokens.font.family.ui
                         anchors.centerIn: parent
                         text: parent.index + 1
-                        color: parent.isToday ? Theme.surface : Theme.textPrimary
-                        font.pixelSize: Theme.fontSizeBody
-                        font.weight: parent.isToday ? Font.DemiBold : Font.Normal
+                        color: parent.isToday ? Colors.selection.item.foreground : Colors.content.primary
+                        font.pixelSize: Tokens.font.size.body
+                        font.weight: parent.isToday ? Tokens.font.weight.semibold : Tokens.font.weight.regular
                     }
 
                     MouseArea {

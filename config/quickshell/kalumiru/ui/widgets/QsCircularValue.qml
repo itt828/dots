@@ -11,9 +11,9 @@ Item {
     property string labelText: ""
     property bool showLabel: false
 
-    property color color: Theme.textPrimary
-    property color progressColor: Theme.surface
-    property color trackColor: Theme.textSecondary
+    property color color: Colors.content.primary
+    property color progressColor: Colors.progress.fill
+    property color trackColor: Colors.progress.track
     property real strokeWidth: 3
 
     width: showLabel ? row.width : size
@@ -24,7 +24,7 @@ Item {
 
     RowLayout {
         id: row
-        spacing: 6
+        spacing: Tokens.space.sm
         anchors.verticalCenter: parent.verticalCenter
 
         Item {
@@ -82,7 +82,9 @@ Item {
         }
 
         Text {
-            font.family: Theme.fontFamily
+            font.pixelSize: Tokens.font.size.body
+            font.weight: Tokens.font.weight.regular
+            font.family: Tokens.font.family.ui
             visible: root.showLabel
             text: root.labelText
             Layout.alignment: Qt.AlignVCenter
