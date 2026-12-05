@@ -188,7 +188,17 @@ func TestNiriFocusUsesSeparateArgumentsAndStopsOnFailure(t *testing.T) {
 func TestInvalidOperationsDoNotStartPrograms(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	b := Backend{Out: io.Discard, Err: io.Discard}
-	for _, args := range [][]string{{"power", "invalid"}, {"niri", "focus", "DP-1", "0"}, {"niri", "output", "DP-1", "invalid"}, {"desktop-theme", "anything"}, {"clipboard", "watch", "unknown"}, {"tool", "qr", "1,2 0x100"}} {
+	for _, args := range [][]string{
+		{"power", "invalid"},
+		{"niri", "focus", "DP-1", "0"},
+		{"niri", "output", "DP-1", "invalid"},
+		{"desktop-theme", "anything"},
+		{"clipboard", "watch", "unknown"},
+		{"search", "index"},
+		{"search", "query", "example", "files"},
+		{"search", "query", "1 + 2", "calc"},
+		{"tool", "qr", "1,2 0x100"},
+	} {
 		if err := b.Run(context.Background(), args); err == nil || strings.Contains(err.Error(), "executable file") {
 			t.Errorf("invalid operation reached process execution: %v: %v", args, err)
 		}

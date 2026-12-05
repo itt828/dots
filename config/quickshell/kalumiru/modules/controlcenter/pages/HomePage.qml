@@ -239,10 +239,7 @@ Flickable {
                 text: "コピー履歴"
                 labelSize: 11
                 horizontalPadding: 6
-                onClicked: {
-                    ControlCenterService.visible = false;
-                    SearchService.openOnOutput(root.outputName, "clipboard");
-                }
+                onClicked: ClipboardHistoryService.openOnOutput(root.outputName, "")
             }
             QsButton {
                 Layout.fillWidth: true

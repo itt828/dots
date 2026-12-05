@@ -21,7 +21,7 @@ import (
 func testStore(t *testing.T) *Store {
 	t.Helper()
 	root := t.TempDir()
-	s := &Store{Root: filepath.Join(root, "shell"), Home: filepath.Join(root, "home"), State: filepath.Join(root, "state"), Cache: filepath.Join(root, "cache")}
+	s := &Store{Root: filepath.Join(root, "shell"), Home: filepath.Join(root, "home"), State: filepath.Join(root, "state")}
 	if err := os.MkdirAll(s.Home, 0700); err != nil {
 		t.Fatal(err)
 	}
@@ -118,52 +118,7 @@ func TestShortcutsMissingEmptyOrInvalidConfig(t *testing.T) {
 	}
 }
 
-func TestIndexSkipsGeneratedFilesAndEscapesSQL(t *testing.T) {
-	s := testStore(t)
-	for _, name := range []string{"Documents/Research notes.txt", "Documents/100%_report.txt", "Documents/100xxreport.txt", "Documents/.secret", "Documents/node_modules/dependency.js", "Documents/build/output", "Documents/.hidden/inside", "Documents/日本語.txt"} {
-		writeTestFile(t, filepath.Join(s.Home, name), []byte("fixture"))
-	}
-	ctx := context.Background()
-	if _, err := s.Index(ctx); err != nil {
-		t.Fatal(err)
-	}
-	for query, want := range map[string]string{"rs nt": "Research notes.txt", "%_": "100%_report.txt", "日本": "日本語.txt"} {
-		results, err := s.Query(ctx, query, "files")
-		if err != nil || len(results) == 0 || results[0].Title != want {
-			t.Fatalf("query %q: %+v %v", query, results, err)
-		}
-		if query == "%_" && len(results) != 1 {
-			t.Fatalf("SQL wildcards were not escaped: %+v", results)
-		}
-	}
-	for _, name := range []string{"dependency.js", "output", ".secret", "inside"} {
-		var count int
-		if err := s.files.QueryRow("SELECT count(*) FROM files WHERE name = ?", name).Scan(&count); err != nil || count != 0 {
-			t.Fatalf("indexed excluded file %q: %d %v", name, count, err)
-		}
-	}
-	if err := os.Remove(filepath.Join(s.Home, "Documents", "Research notes.txt")); err != nil {
-		t.Fatal(err)
-	}
-	results, err := s.Query(ctx, "rs nt", "files")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, result := range results {
-		if result.Title == "Research notes.txt" {
-			t.Fatalf("stale path returned: %+v", result)
-		}
-	}
-	if _, err = s.Index(ctx); err != nil {
-		t.Fatal(err)
-	}
-	var count int
-	if err = s.files.QueryRow("SELECT count(*) FROM files WHERE name = 'Research notes.txt'").Scan(&count); err != nil || count != 0 {
-		t.Fatalf("index not replaced: %d %v", count, err)
-	}
-}
-
-func TestLegacyClipboardAndIndexDatabases(t *testing.T) {
+func TestLegacyClipboardDatabase(t *testing.T) {
 	s := testStore(t)
 	ctx := context.Background()
 	// Create the exact old schema and fixed IDs, independently of Store's schema setup.
@@ -197,27 +152,27 @@ INSERT INTO clips VALUES (42,'既存の履歴',1700000000);`)
 	if err = s.Copy(ctx, "42"); err != nil || copied != "既存の履歴" {
 		t.Fatalf("old copy: %q %v", copied, err)
 	}
-	path := filepath.Join(s.Home, "old-file.txt")
-	writeTestFile(t, path, []byte("old"))
-	if err = os.MkdirAll(s.Cache, 0700); err != nil {
+}
+
+func TestClipboardResultsAreSeparateFromLauncher(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	const query = "clipboard test entry"
+	if err := s.AddText(ctx, strings.NewReader(query)); err != nil {
 		t.Fatal(err)
 	}
-	db, err = sql.Open("sqlite3", filepath.Join(s.Cache, "files.sqlite3"))
+	history, err := s.Query(ctx, query, "clipboard")
+	if err != nil || len(history) != 1 || history[0].Kind != "clipboard" || history[0].Title != query {
+		t.Fatalf("clipboard search: %+v %v", history, err)
+	}
+	launcher, err := s.Query(ctx, query, "all")
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = db.Exec("CREATE TABLE files(path TEXT PRIMARY KEY,name TEXT NOT NULL,name_lower TEXT NOT NULL)")
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = db.Exec("INSERT INTO files VALUES (?,?,?)", path, "old-file.txt", "old-file.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	_ = db.Close()
-	results, err = s.Query(ctx, "old", "files")
-	if err != nil || len(results) != 1 || results[0].Value != path {
-		t.Fatalf("old files: %+v %v", results, err)
+	for _, result := range launcher {
+		if strings.HasPrefix(result.Kind, "clipboard") {
+			t.Fatalf("launcher returned clipboard history: %+v", result)
+		}
 	}
 }
 
@@ -247,7 +202,7 @@ func TestTextLimitsPrivacyRetentionAndConcurrentWriters(t *testing.T) {
 		writers.Add(1)
 		go func(worker int) {
 			defer writers.Done()
-			other := &Store{Home: s.Home, Root: s.Root, State: s.State, Cache: s.Cache}
+			other := &Store{Home: s.Home, Root: s.Root, State: s.State}
 			defer other.Close()
 			for index := 0; index < 30; index++ {
 				if err := other.AddText(ctx, strings.NewReader(fmt.Sprintf("clip %d %d", worker, index))); err != nil {

@@ -30,6 +30,7 @@ QtObject {
 
     function openPage(page, output, section) {
         SearchService.close();
+        ClipboardHistoryService.close();
         PowerService.visible = false;
         NotificationService.panelVisible = false;
         requestedOutput = output || "";

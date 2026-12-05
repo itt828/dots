@@ -13,8 +13,8 @@ ListView {
     required property int selectedIndex
     required property bool panelShown
     required property bool searching
-    required property string category
     required property bool hasQuery
+    required property string emptyText
 
     signal resultActivated(int index, var result)
 
@@ -31,15 +31,11 @@ ListView {
         if (kind === "scope")
             kind = ({
                     apps: "app",
-                    files: "file",
-                    tools: "tool",
-                    calc: "calculation"
+                    tools: "tool"
                 })[value] ?? value;
         return ({
                 app: Icons.applications,
-                file: Icons.folder,
                 tool: Icons.cpu,
-                calculation: Icons.calculator,
                 clipboard: Icons.clipboard,
                 "clipboard-image": Icons.clipboard,
                 "clipboard-file": Icons.clipboard
@@ -49,9 +45,7 @@ ListView {
     function resultLabel(kind: string): string {
         const label = {
             scope: "絞り込み",
-            calculation: "コピー",
             app: "アプリ",
-            file: "ファイル",
             clipboard: "履歴",
             "clipboard-image": "画像",
             "clipboard-file": "メディア",
@@ -82,7 +76,7 @@ ListView {
     Text {
         anchors.centerIn: parent
         visible: root.results.length === 0
-        text: root.searching ? "検索中…" : root.category === "calc" ? "例: = (128 + 32) / 2" : root.hasQuery ? "候補が見つかりません" : "登録済みのアプリ・ツールがありません"
+        text: root.searching ? "検索中…" : root.hasQuery ? "候補が見つかりません" : root.emptyText
         color: Theme.textSecondary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeBody

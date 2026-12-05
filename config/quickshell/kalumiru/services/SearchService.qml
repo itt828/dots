@@ -1,18 +1,12 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell
-import Quickshell.Io
 
-QtObject {
+SearchSession {
     id: root
 
-    property bool visible: false
-    property string focusedOutputName: ""
-    readonly property var screens: Quickshell.screens
-    property bool _opening: false
-    property string query: ""
-    readonly property var scopes: [
+    defaultCategory: "all"
+    scopes: [
         {
             key: "all",
             label: "すべて",
@@ -29,145 +23,23 @@ QtObject {
             prefix: "/t"
         },
         {
-            key: "files",
-            label: "ファイル",
-            prefix: "/f"
-        },
-        {
-            key: "clipboard",
-            label: "履歴",
-            prefix: "/c"
-        },
-        {
             key: "web",
             label: "Web",
             prefix: "/w"
-        },
-        {
-            key: "calc",
-            label: "計算",
-            prefix: "="
         }
     ]
-    readonly property var parsed: parse(query)
-    readonly property string category: parsed.category
-    readonly property bool choosingScope: query.trim() === "/"
-    readonly property var results: choosingScope ? scopes.slice(1).map(scope => ({
-                kind: "scope",
-                value: scope.key,
-                title: scope.label,
-                subtitle: scope.prefix
-            })) : _results
-    readonly property bool searching: visible && !choosingScope && (refreshTimer.running || _queryProcess.running)
-    property var _results: []
-    property int selectedIndex: 0
-    property string _activeQuery: ""
-    property string _activeCategory: ""
-    property string _response: ""
 
-    function parse(value: string): var {
-        const input = value.replace(/^\s+/, "");
-        if (input.startsWith("="))
-            return {
-                category: "calc",
-                text: input.slice(1).trim()
-            };
-        const match = /^\/[atfcw](?=\s|$)/i.exec(input);
-        const scope = match && scopes.find(item => item.prefix === match[0].toLowerCase());
-        return scope ? {
-            category: scope.key,
-            text: input.slice(match[0].length).trim()
-        } : {
-            category: "all",
-            text: input.trim()
-        };
-    }
+    shortcuts: ({
+            [Qt.Key_1]: () => root.setCategory("all"),
+            [Qt.Key_2]: () => root.setCategory("apps"),
+            [Qt.Key_3]: () => root.setCategory("web"),
+            [Qt.Key_5]: () => root.setCategory("tools")
+        })
 
-    onQueryChanged: {
-        _results = [];
-        selectedIndex = 0;
-        refresh();
-    }
-
-    onScreensChanged: if (visible)
-        focusedOutputName = availableOutputName(focusedOutputName)
-
-    function refresh(): void {
-        if (visible && !choosingScope)
-            refreshTimer.restart();
-        else
-            refreshTimer.stop();
-    }
-
-    function openOnOutput(outputName: string, scope: string): void {
-        close();
-        if (scope !== "")
-            setCategory(scope);
-        if (outputName)
-            showOnOutput(outputName);
-        else
-            open();
-    }
-
-    function availableOutputName(outputName: string): string {
-        if (screens.some(screen => screen.name === outputName))
-            return outputName;
-        return screens[0]?.name ?? "";
-    }
-
-    function showOnOutput(outputName: string): void {
-        ControlCenterService.visible = false;
-        PowerService.visible = false;
-        NotificationService.panelVisible = false;
-        focusedOutputName = availableOutputName(outputName);
-        visible = true;
-        refresh();
-    }
-
-    function open(): void {
-        visible = false;
-        if (screens.length === 1) {
-            _opening = false;
-            showOnOutput(screens[0].name);
-            return;
-        }
-
-        _opening = true;
-        focusedOutputName = "";
-        if (!_focusedOutputProcess.running)
-            _focusedOutputProcess.running = true;
-    }
-
-    function close(): void {
-        _opening = false;
-        visible = false;
-        query = "";
-        _results = [];
-        selectedIndex = 0;
-    }
-
-    function toggle(): void {
-        if (visible || _opening)
-            close();
-        else
-            open();
-    }
-
-    function setCategory(value: string): void {
-        const scope = scopes.find(item => item.key === value);
-        if (!scope)
-            return;
-        const terms = choosingScope ? "" : parsed.text;
-        query = scope.prefix + (scope.prefix && scope.prefix !== "=" ? " " : "") + terms;
-        selectedIndex = 0;
-    }
-
-    function submit(): void {
-        if (results.length > 0)
-            activate(results[Math.min(selectedIndex, results.length - 1)]);
-        else if (category === "web" && parsed.text)
-            searchWeb(parsed.text);
-    }
+    onOpening: ClipboardHistoryService.close()
+    onActivated: item => root.launchResult(item)
+    onSubmittedWithoutResult: if (root.category === "web" && root.parsed.text)
+        root.searchWeb(root.parsed.text)
 
     function searchWeb(value: string): void {
         _actionProcess.arguments = ["open", "https://www.google.com/search?q=" + encodeURIComponent(value)];
@@ -175,16 +47,9 @@ QtObject {
         close();
     }
 
-    function activate(item: var): void {
-        if (!item)
-            return;
+    function launchResult(item: var): void {
         if (item.kind === "scope") {
             setCategory(item.value);
-            return;
-        }
-        if (item.kind === "calculation") {
-            _actionProcess.execute(["clipboard", "copy-text", item.value]);
-            close();
             return;
         }
         if (item.kind === "web") {
@@ -201,11 +66,7 @@ QtObject {
             close();
             return;
         }
-        if (item.kind === "file")
-            _actionProcess.arguments = ["open", item.value];
-        else if (item.kind === "clipboard" || item.kind === "clipboard-image" || item.kind === "clipboard-file")
-            _actionProcess.arguments = ["clipboard", "copy", item.value];
-        else if (item.kind === "tool") {
+        if (item.kind === "tool") {
             const pages = {
                 "control-center": 0,
                 calendar: 1,
@@ -251,122 +112,12 @@ QtObject {
         close();
     }
 
-    function clearClipboard(): void {
-        _clearClipboardProcess.running = true;
-    }
-
     function launchLens(): void {
         if (LensService.canStartSelection) {
+            ClipboardHistoryService.close();
             close();
             LensService.startSelection();
         }
-    }
-
-    readonly property BackendProcess _focusedOutputProcess: BackendProcess {
-        arguments: ["niri", "focused-output"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const output = JSON.parse(text);
-                    if (root._opening)
-                        root.focusedOutputName = output?.name || "";
-                } catch (e) {
-                    if (root._opening)
-                        root.focusedOutputName = "";
-                }
-            }
-        }
-        onExited: {
-            if (!root._opening)
-                return;
-            root._opening = false;
-            root.showOnOutput(root.focusedOutputName);
-        }
-    }
-
-    readonly property Timer refreshTimer: Timer {
-        interval: 100
-        onTriggered: {
-            if (root._queryProcess.running)
-                return;
-            root._activeQuery = root.parsed.text;
-            root._activeCategory = root.category;
-            root._response = "";
-            root._queryProcess.arguments = ["search", "query", root._activeQuery, root._activeCategory];
-            root._queryProcess.running = true;
-        }
-    }
-
-    readonly property BackendProcess _queryProcess: BackendProcess {
-        stdout: StdioCollector {
-            onStreamFinished: root._response = text
-        }
-        onExited: {
-            if (!root.visible || root.choosingScope)
-                return;
-            if (root._activeQuery !== root.parsed.text || root._activeCategory !== root.category) {
-                root.refresh();
-                return;
-            }
-            try {
-                root._results = JSON.parse(root._response);
-                root.selectedIndex = 0;
-            } catch (e) {
-                root._results = [];
-                console.warn("Search query failed:", e);
-            }
-        }
-    }
-
-    readonly property BackendProcess _indexProcess: BackendProcess {
-        running: true
-        arguments: ["search", "index"]
-        onExited: root.refresh()
-    }
-
-    readonly property Timer _indexRefresh: Timer {
-        interval: 600000
-        running: true
-        repeat: true
-        onTriggered: {
-            if (!root._indexProcess.running)
-                root._indexProcess.running = true;
-        }
-    }
-
-    readonly property BackendProcess _clipboardWatcher: BackendProcess {
-        running: true
-        arguments: ["clipboard", "watch", "text"]
-        onExited: root._watchRestart.start()
-    }
-
-    readonly property BackendProcess _imageWatcher: BackendProcess {
-        running: true
-        arguments: ["clipboard", "watch", "image"]
-        onExited: root._watchRestart.start()
-    }
-
-    readonly property BackendProcess _fileWatcher: BackendProcess {
-        running: true
-        arguments: ["clipboard", "watch", "text/uri-list"]
-        onExited: root._watchRestart.start()
-    }
-
-    readonly property Timer _watchRestart: Timer {
-        interval: 3000
-        onTriggered: {
-            if (!root._clipboardWatcher.running)
-                root._clipboardWatcher.running = true;
-            if (!root._imageWatcher.running)
-                root._imageWatcher.running = true;
-            if (!root._fileWatcher.running)
-                root._fileWatcher.running = true;
-        }
-    }
-
-    readonly property BackendProcess _clearClipboardProcess: BackendProcess {
-        arguments: ["clipboard", "clear"]
-        onExited: root.refresh()
     }
 
     readonly property BackendProcess _actionProcess: BackendProcess {}

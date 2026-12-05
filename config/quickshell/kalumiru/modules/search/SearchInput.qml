@@ -8,7 +8,8 @@ import qs.ui.widgets
 Rectangle {
     id: root
 
-    readonly property var categoryShortcuts: ["all", "apps", "web", "files", "tools", "clipboard", "calc"]
+    required property SearchSession session
+    required property string placeholder
 
     function focusInput(): void {
         if (enabled)
@@ -43,31 +44,31 @@ Rectangle {
             font.pixelSize: Theme.fontSizeBody
             selectionColor: Theme.mustard800
             selectedTextColor: Theme.surface
-            text: SearchService.query
+            text: root.session.query
             focus: true
             Window.onActiveChanged: if (Window.active)
                 root.focusInput()
-            onTextEdited: SearchService.query = text
+            onTextEdited: root.session.query = text
             onAccepted: if (!searchInput.inputMethodComposing)
-                SearchService.submit()
+                root.session.submit()
             Keys.onPressed: event => {
                 if (searchInput.inputMethodComposing)
                     return;
                 if (event.key === Qt.Key_Escape) {
-                    SearchService.close();
+                    root.session.close();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Down) {
-                    if (SearchService.results.length > 0)
-                        SearchService.selectedIndex = (SearchService.selectedIndex + 1) % SearchService.results.length;
+                    root.session.moveSelection(1);
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Up) {
-                    const count = SearchService.results.length;
-                    if (count > 0)
-                        SearchService.selectedIndex = (SearchService.selectedIndex + count - 1) % count;
+                    root.session.moveSelection(-1);
                     event.accepted = true;
-                } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_7 && (event.modifiers & Qt.ControlModifier)) {
-                    SearchService.setCategory(root.categoryShortcuts[event.key - Qt.Key_1]);
-                    event.accepted = true;
+                } else if (event.modifiers & Qt.ControlModifier) {
+                    const action = root.session.shortcuts[event.key];
+                    if (action) {
+                        action();
+                        event.accepted = true;
+                    }
                 }
             }
         }
@@ -79,7 +80,7 @@ Rectangle {
             verticalCenter: parent.verticalCenter
         }
         visible: searchInput.text.length === 0
-        text: "アプリ・ツール・ファイルを検索"
+        text: root.placeholder
         color: Theme.textSecondary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeBody

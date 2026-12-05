@@ -10,6 +10,12 @@ QsPopupSurface {
 
     required property int screenWidth
     required property int screenHeight
+    required property SearchSession session
+    required property string placeholder
+    required property string emptyText
+    required property string footerActionText
+
+    signal footerActionTriggered
 
     transformOrigin: Item.Top
     entryX: 0
@@ -19,7 +25,7 @@ QsPopupSurface {
     property real resultsHeight: minimumResultsHeight
 
     function updateResultsHeight(): void {
-        if (!shown || SearchService.searching)
+        if (!shown || session.searching)
             return;
         resultsHeight = Math.min(420, Math.max(minimumResultsHeight, resultsView.estimatedRowsHeight()));
     }
@@ -37,12 +43,12 @@ QsPopupSurface {
     }
 
     Connections {
-        target: SearchService
+        target: root.session
         function onResultsChanged(): void {
             Qt.callLater(root.updateResultsHeight);
         }
         function onSearchingChanged(): void {
-            if (!SearchService.searching)
+            if (!root.session.searching)
                 Qt.callLater(root.updateResultsHeight);
         }
     }
@@ -52,7 +58,7 @@ QsPopupSurface {
         horizontalCenter: parent.horizontalCenter
     }
     width: Math.min(664, screenWidth - 32)
-    height: Math.max(1, Math.min(screenHeight - anchors.topMargin - 24, 152 + resultsHeight))
+    height: Math.max(1, Math.min(screenHeight - anchors.topMargin - 24, content.implicitHeight + 2 * content.anchors.margins))
     radius: Theme.radiusLarge
     color: Theme.surface
     border.color: Theme.glassOutline
@@ -66,6 +72,8 @@ QsPopupSurface {
     }
 
     ColumnLayout {
+        id: content
+
         anchors.fill: parent
         anchors.margins: 14
         spacing: 10
@@ -75,15 +83,18 @@ QsPopupSurface {
 
             Layout.fillWidth: true
             Layout.preferredHeight: 52
+            session: root.session
+            placeholder: root.placeholder
         }
 
         SearchScopePicker {
             Layout.fillWidth: true
-            categories: SearchService.scopes
-            selectedCategory: SearchService.category
+            visible: root.session.scopes.length > 0
+            categories: root.session.scopes
+            selectedCategory: root.session.category
             compact: root.width < 525
             onCategorySelected: category => {
-                SearchService.setCategory(category);
+                root.session.setCategory(category);
                 searchInput.focusInput();
             }
         }
@@ -93,39 +104,35 @@ QsPopupSurface {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            results: SearchService.results
-            selectedIndex: SearchService.selectedIndex
+            Layout.preferredHeight: root.resultsHeight
+            results: root.session.results
+            selectedIndex: root.session.selectedIndex
             panelShown: root.shown
-            searching: SearchService.searching
-            category: SearchService.category
-            hasQuery: SearchService.query.length > 0
+            searching: root.session.searching
+            hasQuery: root.session.query.length > 0
+            emptyText: root.emptyText
             onResultActivated: (index, result) => {
-                SearchService.selectedIndex = index;
-                SearchService.activate(result);
+                root.session.selectedIndex = index;
+                root.session.activate(result);
             }
         }
 
         RowLayout {
             Layout.fillWidth: true
-            Text {
-                text: "↑↓ 選択   Enter 実行   / 絞り込み一覧   Esc 閉じる"
-                color: Theme.textSecondary
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
-            }
+            visible: root.footerActionText.length > 0
+
             Item {
                 Layout.fillWidth: true
             }
             Text {
-                visible: SearchService.category === "clipboard"
-                text: "履歴を消去"
+                text: root.footerActionText
                 color: Theme.mustard800
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: SearchService.clearClipboard()
+                    onClicked: root.footerActionTriggered()
                 }
             }
         }

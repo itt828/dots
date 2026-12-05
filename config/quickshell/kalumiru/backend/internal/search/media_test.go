@@ -234,7 +234,7 @@ func TestMediaLockCancellationAndConcurrentClear(t *testing.T) {
 		workers.Add(1)
 		go func(writer int) {
 			defer workers.Done()
-			store := &Store{Root: s.Root, Home: s.Home, State: s.State, Cache: s.Cache}
+			store := &Store{Root: s.Root, Home: s.Home, State: s.State}
 			defer store.Close()
 			for _, input := range inputs {
 				var err error

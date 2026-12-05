@@ -26,6 +26,7 @@ Item {
 
     function openFor(output: string): void {
         SearchService.close();
+        ClipboardHistoryService.close();
         ControlCenterService.visible = false;
         PowerService.visible = false;
         panelOutput = output;

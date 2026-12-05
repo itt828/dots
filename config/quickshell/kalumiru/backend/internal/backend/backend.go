@@ -113,8 +113,8 @@ func (b *Backend) Run(ctx context.Context, args []string) error {
 	case "state":
 		return b.state(rest)
 	case "search":
-		if len(rest) == 1 && rest[0] == "index" || len(rest) == 3 && rest[0] == "query" {
-			return b.search(ctx, rest...)
+		if len(rest) == 3 && rest[0] == "query" {
+			return b.search(ctx, rest[1], rest[2])
 		}
 	case "clipboard":
 		return b.clipboard(ctx, rest)
@@ -132,28 +132,17 @@ func (b *Backend) Run(ctx context.Context, args []string) error {
 	return fmt.Errorf("invalid %s arguments", op)
 }
 
-func (b *Backend) search(ctx context.Context, args ...string) error {
+func (b *Backend) search(ctx context.Context, query, category string) error {
 	store, err := search.New(b.Root)
 	if err != nil {
 		return err
 	}
 	defer store.Close()
-	if len(args) == 1 && args[0] == "index" {
-		count, err := store.Index(ctx)
-		if err != nil {
-			return err
-		}
-		_, err = fmt.Fprintln(b.Out, count)
+	results, err := store.Query(ctx, query, category)
+	if err != nil {
 		return err
 	}
-	if len(args) == 3 && args[0] == "query" {
-		results, err := store.Query(ctx, args[1], args[2])
-		if err != nil {
-			return err
-		}
-		return b.json(results)
-	}
-	return errors.New("invalid search arguments")
+	return b.json(results)
 }
 
 func (b *Backend) clipboard(ctx context.Context, args []string) error {

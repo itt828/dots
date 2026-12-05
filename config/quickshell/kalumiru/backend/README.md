@@ -15,7 +15,7 @@
 | `audio profiles` / `set-profile <card> <profile>` | プロファイル取得・切替 |
 | `bluetooth pair <BlueZ device path>` | BlueZ のペアリングを開始。画面への要求と stdin からの応答は JSON Lines |
 | `state load <kind>` / `save <kind> <value>` | `settings`・`theme`・`mode` の読み書き |
-| `search index` / `query <query> <category>` | Go で SQLite 索引を更新・検索し、結果を JSON 配列で返す |
+| `search query <query> <category>` | ランチャーの結果を JSON 配列で返す。`clipboard` を指定するとクリップボード履歴だけを検索する |
 | `clipboard watch <mime>` / `add text\|image\|files` / `copy <id>` / `clear` | Go で履歴を監視・保存・再コピー・削除。`add` は stdin から読む |
 | `open <url-or-file>` / `launch <desktop-file>` | 外部アプリを起動 |
 | `tool qr <geometry>` / `lens <geometry>` / `color` / `timer-notify` | 画面ツール・通知 |

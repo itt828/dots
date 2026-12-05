@@ -101,17 +101,13 @@ func rankResults(items []Result, query string, tool bool, limit int) []Result {
 }
 
 func (s *Store) Query(ctx context.Context, query, category string) ([]Result, error) {
+	query = strings.TrimSpace(query)
 	switch category {
-	case "all", "apps", "web", "files", "tools", "clipboard", "calc":
+	case "clipboard":
+		return s.clipboardResults(ctx, query, 35)
+	case "all", "apps", "web", "tools":
 	default:
 		return nil, fmt.Errorf("unknown search category: %s", category)
-	}
-	query = strings.TrimSpace(query)
-	if category == "calc" {
-		if value, ok := calculate(query); ok {
-			return []Result{{Kind: "calculation", Title: value, Subtitle: query, Value: value}}, nil
-		}
-		return []Result{}, nil
 	}
 	if query == "" && category == "all" {
 		return s.shortcuts(), nil
@@ -130,26 +126,8 @@ func (s *Store) Query(ctx context.Context, query, category string) ([]Result, er
 		}
 		result = append(result, Result{Kind: "lens", Title: "Google Lens", Subtitle: "画面の範囲を選んで検索", Value: "lens"})
 	}
-	if category == "all" || category == "files" {
-		files, err := s.fileResults(ctx, query, limit)
-		if err != nil && category == "files" {
-			return nil, err
-		}
-		result = append(result, files...)
-	}
 	if category == "all" || category == "tools" {
 		result = append(result, rankResults(tools, query, true, limit)...)
-	}
-	if category == "all" || category == "clipboard" {
-		clipLimit := 35
-		if category == "all" {
-			clipLimit = 5
-		}
-		clips, err := s.clipboardResults(ctx, query, clipLimit)
-		if err != nil && category == "clipboard" {
-			return nil, err
-		}
-		result = append(result, clips...)
 	}
 	return result, nil
 }

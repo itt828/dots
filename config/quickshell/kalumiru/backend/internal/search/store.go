@@ -1,4 +1,4 @@
-// Package search implements launcher search, the file index and clipboard history.
+// Package search implements launcher search and clipboard history.
 package search
 
 import (
@@ -15,7 +15,6 @@ import (
 )
 
 const (
-	maxFiles      = 150000
 	maxTextBytes  = 65536
 	maxImageBytes = 8 * 1024 * 1024
 )
@@ -32,9 +31,9 @@ type Result struct {
 }
 
 type Store struct {
-	Root, Home, State, Cache string
-	Run                      func(context.Context, io.Reader, string, ...string) error
-	clips, files             *sql.DB
+	Root, Home, State string
+	Run               func(context.Context, io.Reader, string, ...string) error
+	clips             *sql.DB
 }
 
 func New(root string) (*Store, error) {
@@ -46,19 +45,12 @@ func New(root string) (*Store, error) {
 	if state == "" {
 		state = filepath.Join(home, ".local", "state")
 	}
-	cache := os.Getenv("XDG_CACHE_HOME")
-	if cache == "" {
-		cache = filepath.Join(home, ".cache")
-	}
-	return &Store{Root: root, Home: home, State: xdg.AppDir(state), Cache: xdg.AppDir(cache)}, nil
+	return &Store{Root: root, Home: home, State: xdg.AppDir(state)}, nil
 }
 
 func (s *Store) Close() {
 	if s.clips != nil {
 		_ = s.clips.Close()
-	}
-	if s.files != nil {
-		_ = s.files.Close()
 	}
 }
 
@@ -103,25 +95,6 @@ CREATE TABLE IF NOT EXISTS media (id INTEGER PRIMARY KEY, digest TEXT NOT NULL U
 		return nil, err
 	}
 	s.clips = db
-	return db, nil
-}
-
-func (s *Store) fileDB(ctx context.Context) (*sql.DB, error) {
-	if s.files != nil {
-		return s.files, nil
-	}
-	db, err := openDB(filepath.Join(s.Cache, "files.sqlite3"))
-	if err != nil {
-		return nil, err
-	}
-	_, err = db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, name TEXT NOT NULL, name_lower TEXT NOT NULL);
-CREATE INDEX IF NOT EXISTS files_name ON files(name_lower);
-CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);`)
-	if err != nil {
-		_ = db.Close()
-		return nil, err
-	}
-	s.files = db
 	return db, nil
 }
 

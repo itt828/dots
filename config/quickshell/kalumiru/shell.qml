@@ -3,6 +3,7 @@
 import QtQuick
 import Quickshell
 import qs.modules.bar
+import qs.modules.clipboard
 import qs.modules.controlcenter
 import qs.modules.debug
 import qs.modules.lens
@@ -38,6 +39,7 @@ ShellRoot {
     Lens {}
     Search {}
     SearchIpc {}
+    ClipboardHistory {}
     ThemeIpc {}
     PowerMenu {
         bar: mainBar

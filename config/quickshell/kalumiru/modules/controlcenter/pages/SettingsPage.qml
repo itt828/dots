@@ -309,6 +309,19 @@ ColumnLayout {
             QsSectionLabel {
                 text: "「/」で対象一覧を表示"
             }
+
+            QsPanelCard {
+                QsDetailRow {
+                    title: "クリップボード履歴"
+                    QsButton {
+                        text: "開く"
+                        toolTip: "クリップボード履歴を開く"
+                        implicitHeight: 27
+                        horizontalPadding: 9
+                        onClicked: ClipboardHistoryService.openOnOutput(root.outputName, "")
+                    }
+                }
+            }
         }
     }
 

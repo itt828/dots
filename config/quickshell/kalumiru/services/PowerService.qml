@@ -16,6 +16,7 @@ QtObject {
             return;
         }
         SearchService.close();
+        ClipboardHistoryService.close();
         upperAnchor = button.mapToItem(null, button.width, 0);
         lowerAnchor = button.mapToItem(null, button.width, button.height);
         ControlCenterService.visible = false;
