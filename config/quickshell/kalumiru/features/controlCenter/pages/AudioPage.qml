@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import qs.features.controlCenter.widgets
-import qs.ui.foundations
-import qs.ui.components as Ui
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
 
 ColumnLayout {
     id: root

@@ -1,15 +1,15 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
-import qs.app
-import qs.platform
+import qs.core
+import qs.core.services
 import qs.features.search
 
 SearchSession {
     id: root
 
     defaultCategory: "all"
-    overlay: "launcher"
+    overlay: Overlays.launcher
     scopes: [
         {
             key: "all",

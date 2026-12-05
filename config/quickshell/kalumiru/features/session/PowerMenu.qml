@@ -3,9 +3,10 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
-import qs.app
-import qs.ui.foundations
-import qs.ui.components as Ui
+import qs.core
+import qs.core.services
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
 
 Scope {
     id: root
@@ -18,30 +19,40 @@ Scope {
         Ui.OverlayWindow {
             id: powerMenuWindow
             required property var modelData
+            property point upperAnchor: Qt.point(modelData.width, 0)
+            property point lowerAnchor: Qt.point(modelData.width, Tokens.layout.barHeight)
+
             screen: modelData
             WlrLayershell.namespace: "kalumiru:power-menu"
             WlrLayershell.keyboardFocus: popupActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             popupSurface: menuContent
-            popupActive: OverlayRouter.shown("power-menu", modelData.name)
+            popupActive: Overlays.powerMenu.shown(modelData.name)
             passthroughRegion: root.popupTriggerRegion(powerMenuWindow.screen)
-            onDismissed: PowerService.close()
+            onDismissed: Overlays.powerMenu.close()
+            onPopupActiveChanged: {
+                if (!popupActive)
+                    return;
+                const anchor = Overlays.powerMenu.options.anchor;
+                upperAnchor = anchor ? anchor.mapToItem(null, anchor.width, 0) : Qt.point(modelData.width, 0);
+                lowerAnchor = anchor ? anchor.mapToItem(null, anchor.width, anchor.height) : Qt.point(modelData.width, Tokens.layout.barHeight);
+            }
 
             Ui.PopupSurface {
                 id: menuContent
                 readonly property int inset: Tokens.layout.barInset
-                readonly property real lowerY: Math.max(Tokens.layout.barHeight + inset, PowerService.lowerAnchor.y + inset)
+                readonly property real lowerY: Math.max(Tokens.layout.barHeight + inset, powerMenuWindow.lowerAnchor.y + inset)
                 readonly property bool opensAbove: lowerY + height + inset > powerMenuWindow.modelData.height
 
                 shown: powerMenuWindow.popupActive
                 transformOrigin: opensAbove ? Item.BottomRight : Item.TopRight
                 entryX: 0
                 entryY: opensAbove ? 10 : -10
-                x: Math.max(inset, Math.min(PowerService.lowerAnchor.x - width, powerMenuWindow.modelData.width - width - inset))
-                y: opensAbove ? Math.max(inset, PowerService.upperAnchor.y - height - inset) : lowerY
+                x: Math.max(inset, Math.min(powerMenuWindow.lowerAnchor.x - width, powerMenuWindow.modelData.width - width - inset))
+                y: opensAbove ? Math.max(inset, powerMenuWindow.upperAnchor.y - height - inset) : lowerY
                 width: Math.min(180, powerMenuWindow.modelData.width - 2 * inset)
                 height: contentCol.implicitHeight + 20
                 focus: shown
-                Keys.onEscapePressed: PowerService.close()
+                Keys.onEscapePressed: Overlays.powerMenu.close()
 
                 color: Colors.withAlpha(Colors.surface.floating, Tokens.material.floatingOpacity)
                 radius: Tokens.corner.lg
@@ -62,34 +73,40 @@ Scope {
                     Ui.PowerOption {
                         text: "Lock"
                         icon: Icons.lock
-                        onClicked: {
-                            PowerService.close();
-                            PowerService.lock();
-                        }
+                        onClicked: SessionService.lock()
                     }
 
                     Ui.PowerOption {
                         text: "Shutdown"
                         icon: Icons.power
-                        onClicked: PowerService.powerOff()
+                        onClicked: {
+                            Overlays.powerMenu.close();
+                            SessionService.powerOff();
+                        }
                     }
 
                     Ui.PowerOption {
                         text: "Reboot"
                         icon: Icons.power
-                        onClicked: PowerService.reboot()
+                        onClicked: {
+                            Overlays.powerMenu.close();
+                            SessionService.reboot();
+                        }
                     }
 
                     Ui.PowerOption {
                         text: "Suspend"
                         icon: Icons.power
-                        onClicked: PowerService.suspend()
+                        onClicked: SessionService.suspend()
                     }
 
                     Ui.PowerOption {
                         text: "Exit"
                         icon: Icons.power
-                        onClicked: PowerService.logout()
+                        onClicked: {
+                            Overlays.powerMenu.close();
+                            SessionService.logout();
+                        }
                     }
                 }
             }

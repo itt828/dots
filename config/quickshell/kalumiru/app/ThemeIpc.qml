@@ -1,6 +1,6 @@
 import Quickshell
 import Quickshell.Io
-import qs.platform
+import qs.core.services
 Scope {
     IpcHandler {
         target: "theme"

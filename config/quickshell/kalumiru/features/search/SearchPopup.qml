@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Wayland
-import qs.ui.components as Ui
+import qs.core.ui.components as Ui
 
 Scope {
     id: root

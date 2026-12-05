@@ -1,6 +1,6 @@
 import QtQuick
-import qs.ui.foundations
-import qs.ui.components as Ui
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
 Rectangle {
     id: root
     implicitWidth: display.implicitWidth + 16

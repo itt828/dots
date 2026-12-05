@@ -1,7 +1,7 @@
 import QtQuick
-import qs.ui.foundations
-import qs.app
-import qs.ui.components as Ui
+import qs.core.ui.foundations
+import qs.core
+import qs.core.ui.components as Ui
 
 Rectangle {
     id: root
@@ -76,6 +76,6 @@ Rectangle {
         id: area
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: Actions.trigger("control-center.network", root.outputName, "")
+        onClicked: Overlays.controlCenter.open(root.outputName, { page: "network" })
     }
 }

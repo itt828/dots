@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import qs.platform
-import qs.dev
+import qs.core.services
+import qs.app.dev
 import qs.features.bar
 import qs.features.search.clipboard
 import qs.features.controlCenter
@@ -15,6 +15,7 @@ ShellRoot {
     Component.onCompleted: {
         DesktopThemeService.sync();
         LidService.start();
+        ClipboardService.start();
     }
 
     Bar {
@@ -22,6 +23,7 @@ ShellRoot {
     }
     ControlCenterIpc {}
     ControlCenter {
+        searchScopes: SearchService.scopes
         popupTriggerRegion: screen => mainBar.popupTriggerRegion(screen)
     }
     Lock {}

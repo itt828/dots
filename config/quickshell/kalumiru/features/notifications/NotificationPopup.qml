@@ -4,9 +4,9 @@ import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.Notifications
-import qs.ui.foundations
-import qs.ui.components as Ui
-import qs.platform
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
+import qs.core.services
 Ui.PopupSurface {
     id: root
 

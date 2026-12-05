@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import qs.ui.foundations
-import qs.platform
-import qs.features.controlCenter
+import qs.core.ui.foundations
+import qs.core.services
+import qs.core
 Rectangle {
     id: root
 
@@ -64,14 +64,14 @@ Rectangle {
     Timer {
         interval: 2000
         repeat: true
-        running: ControlCenterService.visible
+        running: Overlays.controlCenter.visible
         onTriggered: root.refresh()
     }
 
     Connections {
-        target: ControlCenterService
+        target: Overlays.controlCenter
         function onVisibleChanged(): void {
-            if (ControlCenterService.visible)
+            if (Overlays.controlCenter.visible)
                 root.refresh();
         }
     }

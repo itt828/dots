@@ -1,7 +1,7 @@
 import QtQuick
-import qs.ui.foundations
-import qs.app
-import qs.ui.components as Ui
+import qs.core.ui.foundations
+import qs.core
+import qs.core.ui.components as Ui
 
 Rectangle {
     id: root
@@ -60,7 +60,7 @@ Rectangle {
     MouseArea {
         id: area
         anchors.fill: parent
-        onClicked: Actions.trigger("control-center.audio", root.outputName, "")
+        onClicked: Overlays.controlCenter.open(root.outputName, { page: "audio" })
         cursorShape: Qt.PointingHandCursor
         hoverEnabled: true
         Ui.ToolTip {

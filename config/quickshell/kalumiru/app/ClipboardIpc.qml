@@ -1,24 +1,24 @@
 import Quickshell
 import Quickshell.Io
-import qs.features.search.clipboard
+import qs.core
 
 Scope {
     IpcHandler {
         target: "clipboard"
 
         function open(): string {
-            ClipboardHistoryService.open();
-            return ClipboardHistoryService.visible ? "visible" : "hidden";
+            Overlays.clipboard.open();
+            return Overlays.clipboard.visible ? "visible" : "hidden";
         }
 
         function close(): string {
-            ClipboardHistoryService.close();
-            return ClipboardHistoryService.visible ? "visible" : "hidden";
+            Overlays.clipboard.close();
+            return Overlays.clipboard.visible ? "visible" : "hidden";
         }
 
         function toggle(): string {
-            ClipboardHistoryService.toggle();
-            return ClipboardHistoryService.visible ? "visible" : "hidden";
+            Overlays.clipboard.toggle();
+            return Overlays.clipboard.visible ? "visible" : "hidden";
         }
     }
 }

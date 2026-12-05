@@ -2,9 +2,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.app
-import qs.ui.foundations
-import qs.ui.components as Ui
+import qs.core
+import qs.core.services
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
 
 Scope {
     id: root
@@ -20,9 +21,9 @@ Scope {
             WlrLayershell.namespace: "kalumiru:notifications"
             WlrLayershell.keyboardFocus: popupActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             popupSurface: notificationContent
-            popupActive: OverlayRouter.shown("notifications", modelData.name)
+            popupActive: Overlays.notifications.shown(modelData.name)
             passthroughRegion: root.popupTriggerRegion(window.screen)
-            onDismissed: NotificationService.close()
+            onDismissed: Overlays.notifications.close()
 
             Ui.PopupSurface {
                 id: notificationContent
@@ -44,7 +45,7 @@ Scope {
                     Ui.NumberAnimation {}
                 }
                 focus: shown
-                Keys.onEscapePressed: NotificationService.close()
+                Keys.onEscapePressed: Overlays.notifications.close()
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.AllButtons
@@ -77,11 +78,11 @@ Scope {
                         Ui.Button {
                             icon: Icons.settings
                             toolTip: "通知設定"
-                            onClicked: Actions.trigger("control-center.settings", window.modelData.name, "notifications")
+                            onClicked: Overlays.controlCenter.open(window.modelData.name, { page: "settings", section: "notifications" })
                         }
                         Ui.Button {
                             text: "閉じる"
-                            onClicked: NotificationService.close()
+                            onClicked: Overlays.notifications.close()
                         }
                     }
                     RowLayout {

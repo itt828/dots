@@ -1,7 +1,7 @@
 import QtQuick
-import qs.ui.foundations
-import qs.ui.components as Ui
-import qs.features.controlCenter
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
+import qs.core
 Rectangle {
     id: root
     implicitWidth: display.implicitWidth + 16
@@ -59,9 +59,6 @@ Rectangle {
         id: area
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            ControlCenterService.close();
-            notificationService.toggleFor(root.outputName);
-        }
+        onClicked: Overlays.notifications.toggle(root.outputName)
     }
 }

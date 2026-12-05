@@ -1,14 +1,14 @@
-import qs.ui.foundations
-import qs.ui.components as Ui
+import qs.core
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
 
 Ui.Button {
     id: root
 
-    required property var powerService
     required property string outputName
 
     icon: Icons.power
     variant: Ui.Button.Ghost
     toolTip: "電源"
-    onClicked: powerService.toggleAt(outputName, root)
+    onClicked: Overlays.powerMenu.toggle(outputName, { anchor: root })
 }

@@ -1,7 +1,7 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
-import qs.platform
+import qs.core.services
 
 QtObject {
     id: root

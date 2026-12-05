@@ -3,10 +3,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.ui.foundations
-import qs.ui.components as Ui
-import qs.platform
-import qs.features.controlCenter
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
+import qs.core.services
+import qs.core
 Scope {
     id: root
 
@@ -38,7 +38,7 @@ Scope {
     }
 
     function show(title, detail, icon, value, showLevel) {
-        if (ControlCenterService.visible)
+        if (Overlays.controlCenter.visible)
             return;
         root.title = title;
         root.detail = detail;

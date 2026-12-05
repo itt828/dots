@@ -3,16 +3,11 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.app
-import qs.ui.foundations
+import qs.core
+import qs.core.ui.foundations
 import qs.features.bar.widgets as BarUi
-import qs.ui.components as Ui
-import qs.platform
-import qs.features.controlCenter
-import qs.features.screenTools
-import qs.features.session
-import qs.features.notifications
-import qs.features.search.launcher
+import qs.core.ui.components as Ui
+import qs.core.services
 
 Scope {
     function popupTriggerRegion(output: ShellScreen): Region {
@@ -53,7 +48,7 @@ Scope {
             screen: modelData
             color: "transparent"
             WlrLayershell.namespace: "kalumiru:bar"
-            WlrLayershell.keyboardFocus: OverlayRouter.output === barWindow.modelData.name && (ControlCenterService.visible || PowerService.visible) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: (Overlays.controlCenter.shown(modelData.name) || Overlays.powerMenu.shown(modelData.name)) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             exclusiveZone: Tokens.layout.barHeight + Tokens.layout.barInset
             implicitHeight: Tokens.layout.barHeight + 12
             mask: Region {
@@ -134,7 +129,6 @@ Scope {
 
                         BarUi.SearchButton {
                             radius: height / 2
-                            searchService: SearchService
                             outputName: barWindow.modelData.name
                         }
                     }
@@ -188,7 +182,7 @@ Scope {
                         availableWidth: Math.max(0, Math.floor(barContent.centerLimit - barContent.leftReserve - clockPill.width - 2 * barContent.gap))
                         onTrackActivated: busName => {
                             MediaService.selectedBus = busName;
-                            Actions.trigger("control-center.audio", barWindow.modelData.name, "");
+                            Overlays.controlCenter.open(barWindow.modelData.name, { page: "audio" });
                         }
 
                         TapHandler {
@@ -203,7 +197,7 @@ Scope {
                         BarUi.Clock {
                             radius: height / 2
                             toolTip: "カレンダー · 右クリックでメディア設定"
-                            onClicked: Actions.trigger("control-center.calendar", barWindow.modelData.name, "")
+                            onClicked: Overlays.controlCenter.open(barWindow.modelData.name, { page: "calendar" })
                         }
 
                         TapHandler {
@@ -292,7 +286,6 @@ Scope {
 
                         BarUi.PowerButton {
                             radius: height / 2
-                            powerService: PowerService
                             outputName: barWindow.modelData.name
                         }
                     }

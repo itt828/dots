@@ -3,9 +3,10 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.ui.foundations
-import qs.ui.components as Ui
-import qs.features.controlCenter
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
+import qs.core
+import qs.core.services
 PanelWindow {
     id: root
 
@@ -13,10 +14,10 @@ PanelWindow {
     readonly property int shadowPadding: Tokens.shadow.toast.padding
     readonly property int trailingPadding: shadowPadding + Tokens.motion.toastSlide
     property int nextPopupId: 0
-    property real reveal: popupModel.count > 0 && !notificationService.panelVisible ? 1 : 0
+    property real reveal: popupModel.count > 0 && !Overlays.notifications.visible ? 1 : 0
     Behavior on reveal {
         Ui.NumberAnimation {
-            duration: root.notificationService.panelVisible ? Tokens.motion.exit : Tokens.motion.fast
+            duration: Overlays.notifications.visible ? Tokens.motion.exit : Tokens.motion.fast
         }
     }
 
@@ -25,7 +26,7 @@ PanelWindow {
         right: true
     }
 
-    visible: popupModel.count > 0 && (!notificationService.panelVisible || reveal > 0)
+    visible: popupModel.count > 0 && (!Overlays.notifications.visible || reveal > 0)
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "kalumiru:notification-popups"
@@ -33,14 +34,14 @@ PanelWindow {
     implicitWidth: 382 + shadowPadding + trailingPadding
     implicitHeight: Math.max(1, Math.min(popupList.implicitHeight + shadowPadding * 2, (screen?.height ?? 1024) - 100))
     mask: Region {
-        item: root.notificationService.panelVisible ? null : popupList
+        item: Overlays.notifications.visible ? null : popupList
     }
 
     color: "transparent"
 
     margins {
         top: Tokens.layout.panelTop - root.shadowPadding
-        right: Tokens.layout.panelInset - root.trailingPadding + (ControlCenterService.visible && root.screen?.name === ControlCenterService.visibleOutput ? Tokens.layout.panelWidth + 16 : 0)
+        right: Tokens.layout.panelInset - root.trailingPadding + (Overlays.controlCenter.shown(root.screen?.name ?? "") ? Tokens.layout.panelWidth + 16 : 0)
     }
 
     ListModel {
@@ -58,7 +59,7 @@ PanelWindow {
         }
 
         function onNotificationReceived(notification) {
-            if (notificationService.dnd || notificationService.panelVisible) {
+            if (notificationService.dnd || Overlays.notifications.visible) {
                 notificationService.disposeIfUnstored(notification);
                 return;
             }
@@ -146,7 +147,7 @@ PanelWindow {
                     imageSource: popupDelegate.model.image
                     isPopup: true
                     shown: !popupDelegate.model.closing
-                    countdownVisible: !root.notificationService.panelVisible
+                    countdownVisible: !Overlays.notifications.visible
 
                     readonly property bool exitFinished: !shown && reveal <= 0
                     onClosed: root.closePopup(popupDelegate.model.popupId)

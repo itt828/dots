@@ -1,4 +1,5 @@
 import Quickshell
+import qs.core.services
 import qs.features.search
 Scope {
     SearchPopup {
@@ -7,7 +8,7 @@ Scope {
         placeholder: "クリップボード履歴を検索"
         emptyText: "クリップボード履歴がありません"
         footerActionText: "履歴を消去"
-        onFooterActionTriggered: ClipboardHistoryService.clearHistory()
+        onFooterActionTriggered: ClipboardService.clear()
     }
 
 }

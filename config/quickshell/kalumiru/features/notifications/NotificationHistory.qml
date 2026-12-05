@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.ui.foundations
-import qs.ui.components as Ui
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
 
 Rectangle {
     id: root

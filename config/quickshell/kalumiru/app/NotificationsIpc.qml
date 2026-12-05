@@ -1,17 +1,15 @@
 import Quickshell
 import Quickshell.Io
-import qs.features.controlCenter
-import qs.features.notifications
+import qs.core
 
 Scope {
     IpcHandler {
         target: "notifications"
         function toggle(): void {
-            ControlCenterService.close();
-            NotificationService.toggleFor("");
+            Overlays.notifications.toggle();
         }
         function close(): void {
-            NotificationService.close();
+            Overlays.notifications.close();
         }
     }
 }

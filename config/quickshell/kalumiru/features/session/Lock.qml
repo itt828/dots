@@ -2,11 +2,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.core.services
 Scope {
     Connections {
-        target: PowerService
+        target: SessionService
         function onLockRequestedChanged(): void {
-            if (PowerService.lockRequested)
+            if (SessionService.lockRequested)
                 LockService.reset();
         }
     }
@@ -14,17 +15,17 @@ Scope {
     Connections {
         target: LockService
         function onUnlocked(): void {
-            PowerService.unlock();
+            SessionService.unlock();
         }
     }
 
     WlSessionLock {
         id: lock
 
-        locked: PowerService.lockRequested
-        onLockedChanged: PowerService.reportLock(locked, secure)
-        onSecureChanged: PowerService.reportLock(locked, secure)
-        Component.onCompleted: PowerService.reportLock(locked, secure)
+        locked: SessionService.lockRequested
+        onLockedChanged: SessionService.reportLock(locked, secure)
+        onSecureChanged: SessionService.reportLock(locked, secure)
+        Component.onCompleted: SessionService.reportLock(locked, secure)
 
         surface: WlSessionLockSurface {
             LockSurface {

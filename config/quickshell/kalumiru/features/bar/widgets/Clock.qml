@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import qs.ui.foundations
-import qs.ui.components as Ui
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
 
 Ui.Button {
     text: clock.date.toLocaleString(Qt.locale("ja_JP"), "M月d日（ddd） HH:mm")

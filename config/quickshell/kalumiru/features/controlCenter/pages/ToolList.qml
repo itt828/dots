@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.ui.foundations
+import qs.core.ui.foundations
 import qs.features.controlCenter.widgets
-import qs.app
 
 ColumnLayout {
     id: root
@@ -87,9 +86,7 @@ ColumnLayout {
             anchors.fill: parent
             enabled: !root.screenTools.qrBusy && !root.screenTools.qrSelecting
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: {
-                Actions.trigger("screen.qr", "", "");
-            }
+            onClicked: root.screenTools.startQrSelection()
         }
     }
 

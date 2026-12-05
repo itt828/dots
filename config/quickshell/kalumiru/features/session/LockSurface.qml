@@ -1,11 +1,11 @@
-import qs.ui.foundations
+import qs.core.ui.foundations
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import QtQuick.Controls.Fusion
 import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
-import qs.ui.components as Ui
+import qs.core.ui.components as Ui
 
 Rectangle {
     id: root

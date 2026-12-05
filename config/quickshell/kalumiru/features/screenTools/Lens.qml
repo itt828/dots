@@ -1,6 +1,7 @@
 import QtQuick
-import qs.ui.foundations
-import qs.ui.components as Ui
+import qs.core.services
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
 
 Ui.RegionSelector {
     active: LensService.selecting

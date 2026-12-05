@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.ui.foundations
-import qs.app
+import qs.core.ui.foundations
 
 Rectangle {
     id: root
@@ -69,6 +68,6 @@ Rectangle {
         anchors.fill: parent
         enabled: !root.screenTools.pickerBusy
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: Actions.trigger("screen.color", "", "")
+        onClicked: root.screenTools.pickColor()
     }
 }

@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import qs.ui.foundations
-import qs.ui.components as Ui
-import qs.platform
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
+import qs.core.services
 
 Ui.PanelCard {
     id: root

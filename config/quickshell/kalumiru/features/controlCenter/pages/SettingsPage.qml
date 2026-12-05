@@ -4,22 +4,20 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import qs.ui.foundations
-import qs.app
+import qs.core.ui.foundations
+import Quickshell.Io
+import qs.core
 import qs.features.controlCenter.widgets
-import qs.ui.components as Ui
-import qs.platform
-import qs.features.search.clipboard
-import qs.features.controlCenter
-import qs.features.notifications
-import qs.features.search.launcher
+import qs.core.ui.components as Ui
+import qs.core.services
 
 ColumnLayout {
     id: root
 
     required property string outputName
     readonly property bool modalDialogOpen: sectionsStack.selectedPage?.modalDialogOpen ?? false
-    readonly property string currentSection: ControlCenterService.settingsSection
+    required property string currentSection
+    required property var searchScopes
     readonly property var sections: [
         {
             key: "display",
@@ -85,7 +83,7 @@ ColumnLayout {
                     variant: Ui.Button.Ghost
                     highlighted: root.currentSection === modelData.key
                     checkable: true
-                    onClicked: Actions.trigger("control-center.settings", root.outputName, modelData.key)
+                    onClicked: Overlays.controlCenter.open(root.outputName, { page: "settings", section: modelData.key })
                 }
             }
         }
@@ -329,7 +327,7 @@ ColumnLayout {
             }
             Ui.PanelCard {
                 Repeater {
-                    model: SearchService.scopes.slice(1)
+                    model: root.searchScopes.slice(1)
 
                     Ui.DetailRow {
                         id: searchRow
@@ -341,10 +339,7 @@ ColumnLayout {
                             toolTip: searchRow.modelData.label + "を検索"
                             implicitHeight: 27
                             horizontalPadding: Tokens.space.md
-                            onClicked: {
-                                ControlCenterService.close();
-                                SearchService.openOnOutput(root.outputName, searchRow.modelData.key);
-                            }
+                            onClicked: Overlays.launcher.open(root.outputName, { scope: searchRow.modelData.key })
                         }
                     }
                 }
@@ -362,7 +357,7 @@ ColumnLayout {
                         toolTip: "クリップボード履歴を開く"
                         implicitHeight: 27
                         horizontalPadding: Tokens.space.md
-                        onClicked: ClipboardHistoryService.openOnOutput(root.outputName, "")
+                        onClicked: Overlays.clipboard.open(root.outputName)
                     }
                 }
             }
@@ -423,7 +418,13 @@ ColumnLayout {
                 icon: Icons.bell
                 labelSize: Tokens.font.size.label
                 horizontalPadding: Tokens.space.md
-                onClicked: NotificationService.preview()
+                onClicked: sampleNotification.running = true
+
+                Process {
+                    id: sampleNotification
+
+                    command: ["notify-send", "--app-name=kalumiru", "サンプル通知", "下のバーは通知が消えるまでの残り時間です。"]
+                }
             }
         }
     }

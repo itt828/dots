@@ -5,17 +5,18 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.features.controlCenter.widgets
-import qs.ui.foundations
-import qs.app
+import qs.core.ui.foundations
+import qs.core
 import "pages"
-import qs.ui.components as Ui
-import qs.platform
-import qs.features.screenTools
+import qs.core.ui.components as Ui
+import qs.core.services
 
 Scope {
     id: root
 
     required property var popupTriggerRegion
+    required property var searchScopes
+    readonly property var pages: ["home", "calendar", "monitor", "focus", "audio", "network", "bluetooth", "settings"]
     readonly property var tabs: [
         {
             page: "home",
@@ -45,20 +46,24 @@ Scope {
         Ui.OverlayWindow {
             id: panel
             required property var modelData
-            readonly property string currentPage: ControlCenterService.requestedPage
+            readonly property string currentPage: Overlays.controlCenter.options.page ?? "home"
             readonly property bool compact: surface.width < 405
             readonly property int padding: compact ? Tokens.space.lg : Tokens.space.xl
             readonly property int topInset: Tokens.layout.panelTop
             readonly property bool modalDialogOpen: content.selectedPage?.modalDialogOpen ?? false
 
+            function navigate(page: string): void {
+                Overlays.controlCenter.open(modelData.name, { page, section: Overlays.controlCenter.options.section });
+            }
+
             screen: modelData
             WlrLayershell.namespace: "kalumiru:control-center"
             WlrLayershell.keyboardFocus: !popupActive ? WlrKeyboardFocus.None : modalDialogOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
             popupSurface: surface
-            popupActive: OverlayRouter.shown("control-center", modelData.name)
+            popupActive: Overlays.controlCenter.shown(modelData.name)
             passthroughRegion: modalDialogOpen ? null : root.popupTriggerRegion(panel.screen)
             blurEnabled: false
-            onDismissed: ControlCenterService.close()
+            onDismissed: Overlays.controlCenter.close()
 
             Ui.PopupSurface {
                 id: surface
@@ -85,7 +90,7 @@ Scope {
                 }
                 onShownChanged: if (shown)
                     Qt.callLater(() => surface.forceActiveFocus())
-                Keys.onEscapePressed: ControlCenterService.close()
+                Keys.onEscapePressed: Overlays.controlCenter.close()
 
                 MouseArea {
                     anchors.fill: parent
@@ -129,13 +134,13 @@ Scope {
                             icon: Icons.settings
                             toolTip: "設定"
                             variant: Ui.Button.Ghost
-                            onClicked: Actions.trigger("control-center.settings", panel.modelData.name, "")
+                            onClicked: Overlays.controlCenter.open(panel.modelData.name, { page: "settings" })
                         }
                         Ui.Button {
                             icon: Icons.x
                             toolTip: "閉じる"
                             variant: Ui.Button.Ghost
-                            onClicked: ControlCenterService.close()
+                            onClicked: Overlays.controlCenter.close()
                         }
                     }
 
@@ -190,7 +195,7 @@ Scope {
                                     checkable: true
                                     highlighted: panel.currentPage === modelData.page
                                     drawSelectionBackground: false
-                                    onClicked: ControlCenterService.navigate(modelData.page)
+                                    onClicked: panel.navigate(modelData.page)
                                 }
                             }
                         }
@@ -201,7 +206,7 @@ Scope {
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        currentIndex: ControlCenterService.pages.indexOf(panel.currentPage)
+                        currentIndex: root.pages.indexOf(panel.currentPage)
                         animate: surface.shown && surface.progress >= 0.99
                         navigationOrder: [0, 1, 2, 3, 5, 6, 4, 7]
                         pages: [
@@ -209,7 +214,7 @@ Scope {
                                 HomePage {
                                     compact: panel.compact
                                     outputName: panel.modelData.name
-                                    onOpenPage: page => ControlCenterService.navigate(page)
+                                    onOpenPage: page => panel.navigate(page)
                                 }
                             },
                             Component {
@@ -247,7 +252,7 @@ Scope {
                                                 if (RecorderService.recording)
                                                     RecorderService.stop();
                                                 else
-                                                    RecorderService.start(panel.modelData.name, true);
+                                                    RecorderService.start(panel.modelData.name, true, Tokens.motion.exit);
                                             }
                                         }
                                     }
@@ -283,6 +288,9 @@ Scope {
 
                                     SettingsPage {
                                         id: settingsPage
+
+                                        currentSection: Overlays.controlCenter.options.section || "display"
+                                        searchScopes: root.searchScopes
 
                                         Layout.fillWidth: true
                                         outputName: panel.modelData.name

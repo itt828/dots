@@ -4,15 +4,10 @@ import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import Quickshell.Services.UPower
 import qs.features.controlCenter.widgets
-import qs.app
-import qs.ui.foundations
-import qs.ui.components as Ui
-import qs.platform
-import qs.features.search.clipboard
-import qs.features.controlCenter
-import qs.features.screenTools
-import qs.features.session
-import qs.features.notifications
+import qs.core
+import qs.core.ui.foundations
+import qs.core.ui.components as Ui
+import qs.core.services
 
 Flickable {
     id: root
@@ -32,11 +27,6 @@ Flickable {
 
     Controls.ScrollBar.vertical: Controls.ScrollBar {
         policy: Controls.ScrollBar.AsNeeded
-    }
-
-    function openNotifications(): void {
-        ControlCenterService.close();
-        NotificationService.openFor(outputName);
     }
 
     component QuickTile: Rectangle {
@@ -181,14 +171,14 @@ Flickable {
                 icon: Icons.moon
                 detail: NotificationService.dnd ? "オン" : NotificationService.history.count + " 件の通知"
                 checked: NotificationService.dnd
-                onDetailsRequested: root.openNotifications()
+                onDetailsRequested: root.Overlays.notifications.open(root.outputName)
             }
             QuickTile {
                 label: "夜間モード"
                 icon: Icons.sun
                 detail: AppearanceService.canSetNight ? (checked ? "オン" : "オフ") : "wlsunset が必要"
                 checked: AppearanceService.nightEnabled
-                onDetailsRequested: Actions.trigger("control-center.settings", root.outputName, "display")
+                onDetailsRequested: Overlays.controlCenter.open(root.outputName, { page: "settings", section: "display" })
             }
         }
 
@@ -231,7 +221,7 @@ Flickable {
                 text: "スクショ"
                 labelSize: 11
                 horizontalPadding: Tokens.space.sm
-                onClicked: Actions.trigger("screen.screenshot", outputName, "")
+                onClicked: ScreenTools.screenshot()
             }
             Ui.Button {
                 Layout.fillWidth: true
@@ -246,7 +236,7 @@ Flickable {
                 text: "コピー履歴"
                 labelSize: 11
                 horizontalPadding: Tokens.space.sm
-                onClicked: ClipboardHistoryService.openOnOutput(root.outputName, "")
+                onClicked: Overlays.clipboard.open(root.outputName)
             }
             Ui.Button {
                 Layout.fillWidth: true
@@ -303,20 +293,14 @@ Flickable {
                 icon: Icons.lock
                 toolTip: "ロック"
                 variant: Ui.Button.Ghost
-                onClicked: {
-                    ControlCenterService.close();
-                    PowerService.lock();
-                }
+                onClicked: SessionService.lock()
             }
             Ui.Button {
                 id: powerButton
                 icon: Icons.power
                 toolTip: "電源"
                 variant: Ui.Button.Ghost
-                onClicked: {
-                    PowerService.toggleAt(root.outputName, powerButton);
-                    ControlCenterService.close();
-                }
+                onClicked: Overlays.powerMenu.toggle(root.outputName, { anchor: powerButton })
             }
         }
     }
