@@ -1,22 +1,33 @@
-[settings]
-# Empty means all connected screens.
-target_screens = ["eDP-1"]
-animation_duration = 200
-debug = false
-# When an external monitor is active, keep the session usable with the lid closed.
-lid_clamshell_mode = false
+[bar]
+# An empty array shows the bar on all connected outputs.
+outputs = ["eDP-1"]
+show_media = true
 
-[theme]
-palette = "kalumiru" # config/palettes/<name>.toml
-mode = "light" # light | dark | auto
+[control_center]
+show_media = true
 
-[search.shortcuts]
-# Use desktop entry IDs, including the .desktop suffix.
-apps = [
-    "firefox.desktop",
-    "discord.desktop",
-    "net.thunderbird.Thunderbird.desktop",
-    "logseq.desktop",
-    "chatgpt.desktop",
+[session]
+# clamshell keeps the session awake when an external output is active.
+lid_behavior = "suspend"
+
+[notifications]
+toast_timeout_ms = 8000
+keep_history = true
+
+[launcher]
+favorites = [
+    "app:firefox.desktop",
+    "app:discord.desktop",
+    "app:net.thunderbird.Thunderbird.desktop",
+    "app:logseq.desktop",
+    "app:chatgpt.desktop",
+    "action:screen.lens",
 ]
-tools = ["lens"]
+
+[appearance]
+palette = "kalumiru"
+mode = "light" # light | dark | schedule
+motion_scale = 1.0
+
+[debug]
+enabled = false

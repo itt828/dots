@@ -35,30 +35,6 @@ func statePath(kind string) (string, error) {
 	return "", errors.New("unknown state kind")
 }
 
-func atomicWrite(path string, value []byte) error {
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0700); err != nil {
-		return err
-	}
-	tmp, err := os.CreateTemp(dir, ".kalumiru-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	_, writeErr := tmp.Write(value)
-	if writeErr == nil {
-		writeErr = tmp.Sync()
-	}
-	closeErr := tmp.Close()
-	if writeErr != nil {
-		return writeErr
-	}
-	if closeErr != nil {
-		return closeErr
-	}
-	return os.Rename(tmp.Name(), path)
-}
-
 func (b *Backend) state(args []string) error {
 	if len(args) < 2 {
 		return errors.New("usage: state load|save settings|theme|mode [value]")
@@ -95,7 +71,7 @@ func (b *Backend) state(args []string) error {
 				return errors.New("invalid theme mode")
 			}
 		}
-		return atomicWrite(path, []byte(value+"\n"))
+		return xdg.AtomicWrite(path, []byte(value+"\n"))
 	}
 	return errors.New("invalid state arguments")
 }

@@ -3,16 +3,18 @@ package backend
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/capture"
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/linux"
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/niri"
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/process"
 	"io"
 	"os"
-	"os/exec"
-	"syscall"
-	"time"
 
-	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/search"
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/clipboard"
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/config"
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/launcher"
 )
 
 type Backend struct {
@@ -22,94 +24,52 @@ type Backend struct {
 	Err  io.Writer
 }
 
-// ExitError preserves tool exit codes consumed by the frontend (e.g. cancellation).
-type ExitError struct {
-	Code    int
-	Message string
+func (b *Backend) runner() process.Runner {
+	return process.Runner{In: b.In, Out: b.Out, Err: b.Err}
 }
 
-func (e *ExitError) Error() string { return e.Message }
-
-func ExitCode(err error) int {
-	var explicit *ExitError
-	if errors.As(err, &explicit) {
-		return explicit.Code
-	}
-	var process *exec.ExitError
-	if errors.As(err, &process) && process.ExitCode() > 0 {
-		return process.ExitCode()
-	}
-	return 1
-}
-
-func (b *Backend) command(ctx context.Context, name string, args ...string) *exec.Cmd {
-	cmd := exec.CommandContext(ctx, name, args...)
-	// Shutdown includes descendants such as the clipboard watcher helpers.
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Pdeathsig: syscall.SIGTERM}
-	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM) }
-	cmd.WaitDelay = 2 * time.Second
-	cmd.Stderr = b.Err
-	return cmd
-}
-
-func (b *Backend) run(ctx context.Context, input io.Reader, name string, args ...string) error {
-	cmd := b.command(ctx, name, args...)
-	cmd.Stdin, cmd.Stdout = input, b.Out
-	return cmd.Run()
-}
-
-func (b *Backend) launch(ctx context.Context, name string, args ...string) error {
-	cmd := b.command(ctx, name, args...)
-	// GUI apps can outlive the launcher and inherit its descriptors. Use
-	// /dev/null (nil streams) so later log writes cannot hit closed QML pipes.
-	cmd.Stderr = nil
-	return cmd.Run()
-}
-
-func (b *Backend) output(ctx context.Context, input io.Reader, name string, args ...string) ([]byte, error) {
-	cmd := b.command(ctx, name, args...)
-	cmd.Stdin = input
-	return cmd.Output()
-}
-
-func (b *Backend) json(value any) error { return json.NewEncoder(b.Out).Encode(value) }
+func ExitCode(err error) int { return process.ExitCode(err) }
 
 func (b *Backend) Run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: kalumirud niri|metrics|backlight|lid|power|desktop-theme|audio|bluetooth|state|search|clipboard|open|launch|tool ...")
+		return errors.New("usage: kalumirud serve|niri|metrics|backlight|lid|power|desktop-theme|audio|bluetooth|state|search|clipboard|open|launch|tool ...")
 	}
 	op, rest := args[0], args[1:]
 	switch op {
+	case "serve":
+		if len(rest) == 0 {
+			return b.serve(ctx)
+		}
 	case "niri":
-		return b.niri(ctx, rest)
+		return niri.Command(ctx, b.runner(), rest)
 	case "metrics":
 		if len(rest) != 1 {
 			break
 		}
-		return b.metrics(rest[0])
+		return linux.System{Runner: b.runner()}.Metrics(rest[0])
 	case "backlight":
-		return b.backlight(ctx, rest)
+		return linux.System{Runner: b.runner()}.Backlight(ctx, rest)
 	case "lid":
-		return b.lid(ctx, rest)
+		return linux.System{Runner: b.runner()}.Lid(ctx, rest)
 	case "power":
 		if len(rest) != 1 {
 			break
 		}
 		switch rest[0] {
 		case "poweroff", "reboot", "suspend":
-			return b.run(ctx, nil, "systemctl", rest[0])
+			return b.runner().Run(ctx, nil, "systemctl", rest[0])
 		case "logout":
-			return b.run(ctx, nil, "loginctl", "terminate-user", fmt.Sprint(os.Getuid()))
+			return b.runner().Run(ctx, nil, "loginctl", "terminate-user", fmt.Sprint(os.Getuid()))
 		}
 	case "desktop-theme":
 		if len(rest) != 1 || (rest[0] != "prefer-dark" && rest[0] != "prefer-light") {
 			break
 		}
-		return b.run(ctx, nil, "gsettings", "set", "org.gnome.desktop.interface", "color-scheme", rest[0])
+		return b.runner().Run(ctx, nil, "gsettings", "set", "org.gnome.desktop.interface", "color-scheme", rest[0])
 	case "audio":
-		return b.audio(ctx, rest)
+		return linux.System{Runner: b.runner()}.Audio(ctx, rest)
 	case "bluetooth":
-		return b.bluetooth(ctx, rest)
+		return linux.System{Runner: b.runner()}.Bluetooth(ctx, rest)
 	case "state":
 		return b.state(rest)
 	case "search":
@@ -120,34 +80,48 @@ func (b *Backend) Run(ctx context.Context, args []string) error {
 		return b.clipboard(ctx, rest)
 	case "open":
 		if len(rest) == 1 {
-			return b.launch(ctx, "xdg-open", rest[0])
+			return b.runner().Launch(ctx, "xdg-open", rest[0])
 		}
 	case "launch":
 		if len(rest) == 1 {
-			return b.launch(ctx, "gio", "launch", rest[0])
+			return b.runner().Launch(ctx, "gio", "launch", rest[0])
 		}
 	case "tool":
-		return b.tool(ctx, rest)
+		return capture.Tools{Runner: b.runner()}.Tool(ctx, rest)
 	}
 	return fmt.Errorf("invalid %s arguments", op)
 }
 
 func (b *Backend) search(ctx context.Context, query, category string) error {
-	store, err := search.New(b.Root)
+	if category == "clipboard" {
+		store, err := clipboard.New()
+		if err != nil {
+			return err
+		}
+		defer store.Close()
+		results, err := store.Query(ctx, query)
+		if err != nil {
+			return err
+		}
+		return b.runner().JSON(results)
+	}
+	home, err := os.UserHomeDir()
 	if err != nil {
 		return err
 	}
-	defer store.Close()
-	results, err := store.Query(ctx, query, category)
+	index := launcher.Index{Home: home}
+	index.Refresh()
+	settings, _ := configStore(b.Root, home).Load()
+	results, err := index.Query(query, category, settings.Values[config.Favorites].([]string))
 	if err != nil {
 		return err
 	}
-	return b.json(results)
+	return b.runner().JSON(results)
 }
 
 func (b *Backend) clipboard(ctx context.Context, args []string) error {
 	if len(args) == 2 && args[0] == "copy-text" {
-		return b.copy(ctx, []byte(args[1]))
+		return capture.Tools{Runner: b.runner()}.Copy(ctx, []byte(args[1]))
 	}
 	// wl-paste invokes this same executable with clipboard bytes on stdin.
 	if len(args) == 2 && args[0] == "watch" {
@@ -157,16 +131,16 @@ func (b *Backend) clipboard(ctx context.Context, args []string) error {
 			if err != nil {
 				return err
 			}
-			return b.run(ctx, nil, "wl-paste", "--type", args[1], "--watch", executable, "clipboard", "add", method)
+			return b.runner().Run(ctx, nil, "wl-paste", "--type", args[1], "--watch", executable, "clipboard", "add", method)
 		}
 		return errors.New("invalid clipboard MIME type")
 	}
-	store, err := search.New(b.Root)
+	store, err := clipboard.New()
 	if err != nil {
 		return err
 	}
 	defer store.Close()
-	store.Run = b.run
+	store.Run = b.runner().Run
 	if len(args) == 1 && args[0] == "clear" {
 		return store.Clear(ctx)
 	}

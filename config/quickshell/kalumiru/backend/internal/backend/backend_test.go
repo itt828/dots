@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"github.com/itt828/dots/config/quickshell/kalumiru/backend/internal/linux"
 	"io"
 	"os"
 	"path/filepath"
@@ -11,39 +12,6 @@ import (
 	"strings"
 	"testing"
 )
-
-func TestLinuxMetrics(t *testing.T) {
-	cpu, err := cpuMetric("2.00 1.00 0.50 1/10 123", 8)
-	if err != nil || cpu.Usage != .25 || cpu.Label != "2.00" {
-		t.Fatalf("cpu: %+v, %v", cpu, err)
-	}
-	for _, bad := range []string{"", "broken", "NaN", "-1", "+Inf"} {
-		if _, err := cpuMetric(bad, 4); err == nil {
-			t.Errorf("accepted invalid load %q", bad)
-		}
-	}
-	mem, err := memoryMetric("MemTotal: 1000 kB\nMemFree: 100 kB\nMemAvailable: 400 kB\nCached: 300 kB\n")
-	if err != nil || mem.Usage != .6 || mem.Label != "60%" {
-		t.Fatalf("memory: %+v, %v", mem, err)
-	}
-	for _, bad := range []string{"", "MemTotal: 0\nMemAvailable: 0", "MemTotal: 100", "MemTotal: 100\nMemAvailable: 200"} {
-		if _, err := memoryMetric(bad); err == nil {
-			t.Errorf("accepted invalid meminfo %q", bad)
-		}
-	}
-}
-
-func TestBacklightParsing(t *testing.T) {
-	value, err := parseBacklight("intel_backlight,backlight,25,25%,100\n")
-	if err != nil || value.Current != 25 || value.Maximum != 100 || value.Brightness != .25 {
-		t.Fatalf("%+v, %v", value, err)
-	}
-	for _, bad := range []string{"", "kbd,leds,1,0%,0", "kbd,leds,-1,0%,2", "kbd,leds,3,0%,2"} {
-		if _, err := parseBacklight(bad); err == nil {
-			t.Errorf("accepted %q", bad)
-		}
-	}
-}
 
 func TestDisplayBrightnessUsesTheBacklightClass(t *testing.T) {
 	dir := t.TempDir()
@@ -57,15 +25,15 @@ printf 'test,backlight,80,40%%,200\n'
 	}
 	var out bytes.Buffer
 	b := Backend{Out: &out, Err: io.Discard}
-	if err := b.backlight(context.Background(), []string{"display-set", "40"}); err != nil {
+	if err := b.Run(context.Background(), []string{"backlight", "display-set", "40"}); err != nil {
 		t.Fatal(err)
 	}
-	var state Backlight
+	var state linux.Backlight
 	if err := json.NewDecoder(&out).Decode(&state); err != nil || state.Brightness != .4 {
 		t.Fatalf("unexpected display brightness: %+v, %v", state, err)
 	}
 	for _, percent := range []string{"-1", "101", "high"} {
-		if err := b.backlight(context.Background(), []string{"display-set", percent}); err == nil {
+		if err := b.Run(context.Background(), []string{"backlight", "display-set", percent}); err == nil {
 			t.Errorf("accepted brightness %q", percent)
 		}
 	}
@@ -106,22 +74,6 @@ func TestStateRoundTripAndValidation(t *testing.T) {
 	}
 }
 
-func TestAudioProfiles(t *testing.T) {
-	var out bytes.Buffer
-	err := writeAudioProfile(&out, []byte(`[{"name":"alsa_card.test","active_profile":"HiFi (Speaker)","profiles":{"HiFi (Headphones)":{},"HiFi (Speaker)":{}}}]`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var result map[string]string
-	if err = json.Unmarshal(out.Bytes(), &result); err != nil {
-		t.Fatal(err)
-	}
-	if result["card"] != "alsa_card.test" || result["headphones"] != "HiFi (Headphones)" || result["speaker"] != "HiFi (Speaker)" {
-		t.Fatalf("%v", result)
-	}
-}
-
-// Execute the test binary as a fake niri to inspect actual argv across the OS boundary.
 func TestCommandHelper(t *testing.T) {
 	if os.Getenv("KALUMIRU_TEST_HELPER") != "1" {
 		return
@@ -161,7 +113,7 @@ func TestNiriFocusUsesSeparateArgumentsAndStopsOnFailure(t *testing.T) {
 	log := fakeNiri(t)
 	b := Backend{Out: io.Discard, Err: io.Discard}
 	name := `DP-1"; touch /tmp/should-never-exist; echo "`
-	if err := b.niri(context.Background(), []string{"focus", name, "2"}); err != nil {
+	if err := b.Run(context.Background(), []string{"niri", "focus", name, "2"}); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(log)
@@ -175,7 +127,7 @@ func TestNiriFocusUsesSeparateArgumentsAndStopsOnFailure(t *testing.T) {
 	if !reflect.DeepEqual(first, []string{"msg", "action", "focus-monitor", name}) || !reflect.DeepEqual(second, []string{"msg", "action", "focus-workspace", "2"}) {
 		t.Fatalf("%v / %v", first, second)
 	}
-	err = b.niri(context.Background(), []string{"focus", "failed-monitor", "2"})
+	err = b.Run(context.Background(), []string{"niri", "focus", "failed-monitor", "2"})
 	if err == nil || ExitCode(err) != 7 {
 		t.Fatalf("failure not preserved: %v", err)
 	}
