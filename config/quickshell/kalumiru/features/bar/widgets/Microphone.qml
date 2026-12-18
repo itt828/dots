@@ -1,6 +1,7 @@
 import QtQuick
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
+
 Rectangle {
     id: root
     implicitWidth: display.implicitWidth + 20
@@ -12,7 +13,7 @@ Rectangle {
     scale: area.pressed ? 0.94 : 1
     Behavior on scale {
         Ui.NumberAnimation {
-            duration: Tokens.motion.fast
+            duration: Motion.fast
         }
     }
 

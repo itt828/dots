@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.core.services
+
 Scope {
     Connections {
         target: SessionService

@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 ColumnLayout {
     id: root
@@ -149,16 +149,16 @@ ColumnLayout {
                 Layout.fillWidth: true
 
                 Text {
-                    font.weight: Tokens.font.weight.regular
+                    font.weight: Typography.weight.regular
                     visible: root.bluetoothService.pairingCode !== ""
                     text: root.bluetoothService.pairingCode
-                    font.family: Tokens.font.family.mono
-                    font.pixelSize: Tokens.font.size.heading
+                    font.family: Typography.family.mono
+                    font.pixelSize: Typography.size.heading
                     color: Colors.content.primary
                 }
                 Controls.TextField {
                     id: passkey
-                    font: Tokens.font.body
+                    font: Typography.body
                     visible: root.prompt === "pin" || root.prompt === "passkey"
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0

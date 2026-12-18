@@ -1,10 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls as Controls
+import QtQuick.Layouts
 import Quickshell
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 ListView {
     id: root
@@ -57,8 +57,8 @@ ListView {
     currentIndex: count > 0 ? root.selectedIndex : -1
     onCurrentIndexChanged: if (root.panelShown && currentIndex >= 0)
         positionViewAtIndex(currentIndex, ListView.Contain)
-    highlightMoveDuration: Tokens.motion.fast
-    highlightResizeDuration: Tokens.motion.fast
+    highlightMoveDuration: Motion.fast
+    highlightResizeDuration: Motion.fast
     highlightMoveVelocity: -1
     highlightResizeVelocity: -1
     highlight: Rectangle {
@@ -83,13 +83,13 @@ ListView {
         policy: Controls.ScrollBar.AsNeeded
     }
     Text {
-        font.weight: Tokens.font.weight.regular
+        font.weight: Typography.weight.regular
         anchors.centerIn: parent
         visible: root.results.length === 0
         text: root.searching ? "検索中…" : root.hasQuery ? "候補が見つかりません" : root.emptyText
         color: Colors.content.secondary
-        font.family: Tokens.font.family.ui
-        font.pixelSize: Tokens.font.size.body
+        font.family: Typography.family.ui
+        font.pixelSize: Typography.size.body
     }
     delegate: Rectangle {
         id: resultRow
@@ -148,29 +148,29 @@ ListView {
                 Layout.fillWidth: true
                 spacing: Tokens.space.xxs
                 Ui.MarqueeText {
-                    font.weight: Tokens.font.weight.regular
+                    font.weight: Typography.weight.regular
                     Layout.fillWidth: true
                     text: resultRow.modelData.title
                     color: root.selectedIndex === resultRow.index ? Colors.selection.item.foreground : Colors.content.primary
-                    font.family: Tokens.font.family.ui
-                    font.pixelSize: Tokens.font.size.body
+                    font.family: Typography.family.ui
+                    font.pixelSize: Typography.size.body
                 }
                 Ui.MarqueeText {
-                    font.weight: Tokens.font.weight.regular
+                    font.weight: Typography.weight.regular
                     Layout.fillWidth: true
                     text: resultRow.modelData.subtitle
                     color: Colors.content.secondary
                     elideMode: Text.ElideMiddle
-                    font.family: Tokens.font.family.ui
-                    font.pixelSize: Tokens.font.size.label
+                    font.family: Typography.family.ui
+                    font.pixelSize: Typography.size.label
                 }
             }
             Text {
-                font.family: Tokens.font.family.ui
-                font.weight: Tokens.font.weight.regular
+                font.family: Typography.family.ui
+                font.weight: Typography.weight.regular
                 text: root.resultLabel(resultRow.modelData.kind)
                 color: Colors.content.secondary
-                font.pixelSize: Tokens.font.size.label
+                font.pixelSize: Typography.size.label
             }
         }
         MouseArea {

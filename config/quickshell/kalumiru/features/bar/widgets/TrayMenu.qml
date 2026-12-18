@@ -4,8 +4,8 @@ import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 PopupWindow {
     id: root
@@ -198,23 +198,23 @@ PopupWindow {
                         }
 
                         Text {
-                            font.weight: Tokens.font.weight.regular
+                            font.weight: Typography.weight.regular
                             Layout.fillWidth: true
                             text: option.text
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: option.enabled ? Colors.content.primary : Colors.content.disabled
-                            font.family: Tokens.font.family.ui
-                            font.pixelSize: Tokens.font.size.body
+                            font.family: Typography.family.ui
+                            font.pixelSize: Typography.size.body
                         }
 
                         Text {
-                            font.family: Tokens.font.family.ui
-                            font.weight: Tokens.font.weight.regular
+                            font.family: Typography.family.ui
+                            font.weight: Typography.weight.regular
                             visible: option.hasCheck
                             text: option.radio ? (option.marked ? "◉" : "○") : option.checkState === Qt.PartiallyChecked ? "⊟" : option.marked ? "☑" : "☐"
                             color: option.enabled ? (option.marked ? Colors.selection.item.indicator : Colors.content.secondary) : Colors.content.disabled
-                            font.pixelSize: Tokens.font.size.subtitle
+                            font.pixelSize: Typography.size.subtitle
                         }
 
                         Ui.Icon {

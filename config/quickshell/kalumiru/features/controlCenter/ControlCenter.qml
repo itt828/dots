@@ -4,41 +4,28 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.features.controlCenter.widgets
-import qs.core.ui.foundations
-import qs.core
-import "pages"
-import qs.core.ui.components as Ui
 import qs.core.services
+import qs.design.components as Ui
+import qs.design.foundations
+import qs.features.controlCenter.services
+import qs.features.controlCenter.widgets
+import "pages"
 
 Scope {
     id: root
 
+    required property QtObject overlay
     required property var popupTriggerRegion
     required property var searchScopes
-    readonly property var pages: ["home", "calendar", "monitor", "focus", "audio", "network", "bluetooth", "settings"]
-    readonly property var tabs: [
-        {
-            page: "home",
-            label: "概要"
-        },
-        {
-            page: "network",
-            label: "ネットワーク"
-        },
-        {
-            page: "bluetooth",
-            label: "Bluetooth"
-        },
-        {
-            page: "audio",
-            label: "音声"
-        },
-        {
-            page: "settings",
-            label: "設定"
-        }
-    ]
+    required property Component toolList
+
+    signal screenshotRequested()
+    signal notificationsRequested(string output)
+    signal clipboardRequested(string output)
+    signal searchRequested(string output, string scope)
+    signal powerRequested(string output, Item anchor)
+
+    readonly property var tabs: ControlCenterPages.entries.filter(page => page.tabLabel)
 
     Variants {
         model: Quickshell.screens
@@ -46,24 +33,24 @@ Scope {
         Ui.OverlayWindow {
             id: panel
             required property var modelData
-            readonly property string currentPage: Overlays.controlCenter.options.page ?? "home"
+            readonly property string currentPage: root.overlay.options.page ?? "home"
             readonly property bool compact: surface.width < 405
             readonly property int padding: compact ? Tokens.space.lg : Tokens.space.xl
             readonly property int topInset: Tokens.layout.panelTop
             readonly property bool modalDialogOpen: content.selectedPage?.modalDialogOpen ?? false
 
             function navigate(page: string): void {
-                Overlays.controlCenter.open(modelData.name, { page, section: Overlays.controlCenter.options.section });
+                root.overlay.open(modelData.name, { page, section: root.overlay.options.section });
             }
 
             screen: modelData
             WlrLayershell.namespace: "kalumiru:control-center"
             WlrLayershell.keyboardFocus: !popupActive ? WlrKeyboardFocus.None : modalDialogOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
             popupSurface: surface
-            popupActive: Overlays.controlCenter.shown(modelData.name)
+            popupActive: root.overlay.shown(modelData.name)
             passthroughRegion: modalDialogOpen ? null : root.popupTriggerRegion(panel.screen)
             blurEnabled: false
-            onDismissed: Overlays.controlCenter.close()
+            onDismissed: root.overlay.close()
 
             Ui.PopupSurface {
                 id: surface
@@ -90,7 +77,7 @@ Scope {
                 }
                 onShownChanged: if (shown)
                     Qt.callLater(() => surface.forceActiveFocus())
-                Keys.onEscapePressed: Overlays.controlCenter.close()
+                Keys.onEscapePressed: root.overlay.close()
 
                 MouseArea {
                     anchors.fill: parent
@@ -115,32 +102,32 @@ Scope {
                                 Layout.fillWidth: true
                                 text: "コントロールセンター"
                                 color: Colors.content.primary
-                                font.family: Tokens.font.family.ui
-                                font.pixelSize: Tokens.font.size.title
-                                font.weight: Tokens.font.weight.bold
+                                font.family: Typography.family.ui
+                                font.pixelSize: Typography.size.title
+                                font.weight: Typography.weight.bold
                             }
                             Ui.MarqueeText {
-                                font.weight: Tokens.font.weight.regular
+                                font.weight: Typography.weight.regular
                                 Layout.fillWidth: true
                                 text: OutputService.label(panel.modelData)
                                 color: Colors.content.secondary
-                                font.family: Tokens.font.family.ui
-                                font.pixelSize: Tokens.font.size.label
+                                font.family: Typography.family.ui
+                                font.pixelSize: Typography.size.label
                             }
                         }
 
                         Ui.Button {
-                            visible: panel.currentPage !== 7
+                            visible: panel.currentPage !== "settings"
                             icon: Icons.settings
                             toolTip: "設定"
                             variant: Ui.Button.Ghost
-                            onClicked: Overlays.controlCenter.open(panel.modelData.name, { page: "settings" })
+                            onClicked: root.overlay.open(panel.modelData.name, { page: "settings" })
                         }
                         Ui.Button {
                             icon: Icons.x
                             toolTip: "閉じる"
                             variant: Ui.Button.Ghost
-                            onClicked: Overlays.controlCenter.close()
+                            onClicked: root.overlay.close()
                         }
                     }
 
@@ -152,7 +139,7 @@ Scope {
                         color: Colors.surface.inset
                         border.color: Colors.border.subtle
 
-                        readonly property int tabIndex: root.tabs.findIndex(tab => tab.page === panel.currentPage)
+                        readonly property int tabIndex: root.tabs.findIndex(tab => tab.key === panel.currentPage)
                         readonly property Item selectedTab: tabIndex < 0 ? null : tabButtons.itemAt(tabIndex)
 
                         Rectangle {
@@ -188,14 +175,14 @@ Scope {
                                     Layout.fillWidth: true
                                     Layout.minimumWidth: 0
                                     Layout.fillHeight: true
-                                    text: modelData.label
+                                    text: modelData.tabLabel
                                     horizontalPadding: panel.compact ? Tokens.space.xxs : Tokens.space.sm
-                                    labelSize: panel.compact ? Tokens.font.size.caption : Tokens.font.size.label
+                                    labelSize: panel.compact ? Typography.size.caption : Typography.size.label
                                     variant: Ui.Button.Ghost
                                     checkable: true
-                                    highlighted: panel.currentPage === modelData.page
+                                    highlighted: panel.currentPage === modelData.key
                                     drawSelectionBackground: false
-                                    onClicked: panel.navigate(modelData.page)
+                                    onClicked: panel.navigate(modelData.key)
                                 }
                             }
                         }
@@ -206,98 +193,140 @@ Scope {
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        currentIndex: root.pages.indexOf(panel.currentPage)
+                        currentIndex: Math.max(0, ControlCenterPages.indexOf(panel.currentPage))
                         animate: surface.shown && surface.progress >= 0.99
-                        navigationOrder: [0, 1, 2, 3, 5, 6, 4, 7]
-                        pages: [
-                            Component {
-                                HomePage {
-                                    compact: panel.compact
-                                    outputName: panel.modelData.name
-                                    onOpenPage: page => panel.navigate(page)
-                                }
-                            },
-                            Component {
-                                ScrollPage {
-                                    CalendarWidget {
-                                        Layout.fillWidth: true
-                                    }
-                                }
-                            },
-                            Component {
-                                ScrollPage {
-                                    SystemMonitorPage {
-                                        Layout.fillWidth: true
-                                    }
-                                }
-                            },
-                            Component {
-                                ScrollPage {
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Tokens.space.lg
-                                        TimerStopwatch {
-                                            Layout.fillWidth: true
-                                        }
-                                        ToolList {
-                                            Layout.fillWidth: true
-                                            screenTools: ScreenTools
-                                        }
-                                        Ui.Button {
-                                            Layout.fillWidth: true
-                                            text: RecorderService.recording ? "録画を停止" : "範囲を選択して画面録画"
-                                            icon: Icons.record
-                                            enabled: RecorderService.recording || !RecorderService.busy
-                                            onClicked: {
-                                                if (RecorderService.recording)
-                                                    RecorderService.stop();
-                                                else
-                                                    RecorderService.start(panel.modelData.name, true, Tokens.motion.exit);
-                                            }
-                                        }
-                                    }
-                                }
-                            },
-                            Component {
-                                ScrollPage {
-                                    AudioPage {
-                                        Layout.fillWidth: true
-                                        volumeService: VolumeService
-                                    }
-                                }
-                            },
-                            Component {
-                                ScrollPage {
-                                    NetworkPage {
-                                        Layout.fillWidth: true
-                                        networkService: NetworkService
-                                    }
-                                }
-                            },
-                            Component {
-                                ScrollPage {
-                                    BluetoothPage {
-                                        Layout.fillWidth: true
-                                        bluetoothService: BluetoothService
-                                    }
-                                }
-                            },
-                            Component {
-                                ScrollPage {
-                                    modalDialogOpen: settingsPage.modalDialogOpen
+                        pages: {
+                            const components = {
+                                home: homeContent,
+                                calendar: calendarContent,
+                                monitor: monitorContent,
+                                focus: focusContent,
+                                audio: audioContent,
+                                network: networkContent,
+                                bluetooth: bluetoothContent,
+                                settings: settingsContent
+                            };
+                            return ControlCenterPages.entries.map(page => components[page.key]);
+                        }
 
-                                    SettingsPage {
-                                        id: settingsPage
+                        Component {
+                            id: homeContent
 
-                                        currentSection: Overlays.controlCenter.options.section || "display"
-                                        searchScopes: root.searchScopes
+                            HomePage {
+                                compact: panel.compact
+                                outputName: panel.modelData.name
+                                onOpenPage: page => panel.navigate(page)
+                                onDisplaySettingsRequested: root.overlay.open(panel.modelData.name, { page: "settings", section: "display" })
+                                onNotificationsRequested: root.notificationsRequested(panel.modelData.name)
+                                onClipboardRequested: root.clipboardRequested(panel.modelData.name)
+                                onPowerRequested: anchor => root.powerRequested(panel.modelData.name, anchor)
+                                onScreenshotRequested: root.screenshotRequested()
+                            }
+                        }
 
+                        Component {
+                            id: calendarContent
+
+                            ScrollPage {
+                                CalendarWidget {
+                                    Layout.fillWidth: true
+                                }
+                            }
+                        }
+
+                        Component {
+                            id: monitorContent
+
+                            ScrollPage {
+                                SystemMonitorPage {
+                                    Layout.fillWidth: true
+                                }
+                            }
+                        }
+
+                        Component {
+                            id: focusContent
+
+                            ScrollPage {
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Tokens.space.lg
+                                    TimerStopwatch {
                                         Layout.fillWidth: true
-                                        outputName: panel.modelData.name
+                                    }
+                                    Loader {
+                                        Layout.fillWidth: true
+                                        sourceComponent: root.toolList
+                                    }
+                                    Ui.Button {
+                                        Layout.fillWidth: true
+                                        text: RecorderService.recording ? "録画を停止" : "範囲を選択して画面録画"
+                                        icon: Icons.record
+                                        enabled: RecorderService.recording || !RecorderService.busy
+                                        onClicked: {
+                                            if (RecorderService.recording)
+                                                RecorderService.stop();
+                                            else
+                                                RecorderService.start(panel.modelData.name, true, Motion.exit);
+                                        }
                                     }
                                 }
                             }
-                        ]
+                        }
+
+                        Component {
+                            id: audioContent
+
+                            ScrollPage {
+                                AudioPage {
+                                    Layout.fillWidth: true
+                                    volumeService: VolumeService
+                                }
+                            }
+                        }
+
+                        Component {
+                            id: networkContent
+
+                            ScrollPage {
+                                NetworkPage {
+                                    Layout.fillWidth: true
+                                    networkService: NetworkService
+                                }
+                            }
+                        }
+
+                        Component {
+                            id: bluetoothContent
+
+                            ScrollPage {
+                                BluetoothPage {
+                                    Layout.fillWidth: true
+                                    bluetoothService: BluetoothService
+                                }
+                            }
+                        }
+
+                        Component {
+                            id: settingsContent
+
+                            ScrollPage {
+                                modalDialogOpen: settingsPage.modalDialogOpen
+
+                                SettingsPage {
+                                    id: settingsPage
+
+                                    currentSection: root.overlay.options.section || "display"
+                                    searchScopes: root.searchScopes
+                                    onSectionRequested: section => root.overlay.open(panel.modelData.name, { page: "settings", section })
+                                    onSearchRequested: scope => root.searchRequested(panel.modelData.name, scope)
+                                    onClipboardRequested: root.clipboardRequested(panel.modelData.name)
+
+                                    Layout.fillWidth: true
+                                    outputName: panel.modelData.name
+                                }
+                            }
+                        }
                     }
                 }
             }

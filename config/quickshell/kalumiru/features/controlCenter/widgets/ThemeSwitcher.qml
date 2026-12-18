@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
-import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
 
 ColumnLayout {
     spacing: Tokens.space.base
@@ -11,9 +11,9 @@ ColumnLayout {
     Text {
         text: "表示モード"
         color: Colors.content.primary
-        font.family: Tokens.font.family.ui
-        font.weight: Tokens.font.weight.bold
-        font.pixelSize: Tokens.font.size.body
+        font.family: Typography.family.ui
+        font.weight: Typography.weight.bold
+        font.pixelSize: Typography.size.body
     }
 
     RowLayout {
@@ -30,11 +30,11 @@ ColumnLayout {
                 text: ({
                         light: "ライト",
                         dark: "ダーク",
-                        auto: "自動"
+                        schedule: "自動"
                     })[modelData]
                 toolTip: modelData === "schedule" ? "18:00〜6:00 はダーク" : ""
                 horizontalPadding: Tokens.space.sm
-                labelSize: 12
+                labelSize: Typography.size.label
                 highlighted: ThemeService.configuredMode === modelData
                 checkable: true
                 onClicked: ThemeService.setMode(modelData)
@@ -46,9 +46,9 @@ ColumnLayout {
         Layout.topMargin: Tokens.space.base
         text: "テーマ"
         color: Colors.content.primary
-        font.family: Tokens.font.family.ui
-        font.weight: Tokens.font.weight.bold
-        font.pixelSize: Tokens.font.size.body
+        font.family: Typography.family.ui
+        font.weight: Typography.weight.bold
+        font.pixelSize: Typography.size.body
     }
 
     Flow {

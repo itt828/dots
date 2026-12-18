@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
+import qs.design.foundations
 
 Rectangle {
     id: root
@@ -37,19 +37,19 @@ Rectangle {
                 spacing: Tokens.space.xxs
 
                 Text {
-                    font.family: Tokens.font.family.ui
+                    font.family: Typography.family.ui
                     text: Qt.formatDate(root.currentDate, "dddd")
                     color: Colors.content.secondary
-                    font.pixelSize: Tokens.font.size.label
-                    font.weight: Tokens.font.weight.medium
+                    font.pixelSize: Typography.size.label
+                    font.weight: Typography.weight.medium
                 }
 
                 Text {
-                    font.family: Tokens.font.family.ui
+                    font.family: Typography.family.ui
                     text: Qt.formatDate(root.currentDate, "MMMM d")
                     color: Colors.content.primary
-                    font.pixelSize: Tokens.font.size.display
-                    font.weight: Tokens.font.weight.semibold
+                    font.pixelSize: Typography.size.display
+                    font.weight: Typography.weight.semibold
                 }
             }
 
@@ -65,12 +65,12 @@ Rectangle {
 
                 Text {
                     id: monthLabel
-                    font.family: Tokens.font.family.ui
+                    font.family: Typography.family.ui
                     anchors.centerIn: parent
                     text: Qt.formatDate(root.currentDate, "MMMM yyyy")
                     color: Colors.content.primary
-                    font.pixelSize: Tokens.font.size.label
-                    font.weight: Tokens.font.weight.semibold
+                    font.pixelSize: Typography.size.label
+                    font.weight: Typography.weight.semibold
                 }
             }
         }
@@ -87,15 +87,15 @@ Rectangle {
                 model: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
                 delegate: Text {
-                    font.family: Tokens.font.family.ui
+                    font.family: Typography.family.ui
                     required property string modelData
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: 22
                     text: modelData
                     color: Colors.content.secondary
-                    font.pixelSize: Tokens.font.size.caption
-                    font.weight: Tokens.font.weight.medium
+                    font.pixelSize: Typography.size.caption
+                    font.weight: Typography.weight.medium
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -135,12 +135,12 @@ Rectangle {
                     color: isToday ? Colors.selection.item.background : dayArea.containsMouse ? Colors.interaction.backgroundHover : "transparent"
 
                     Text {
-                        font.family: Tokens.font.family.ui
+                        font.family: Typography.family.ui
                         anchors.centerIn: parent
                         text: parent.index + 1
                         color: parent.isToday ? Colors.selection.item.foreground : Colors.content.primary
-                        font.pixelSize: Tokens.font.size.body
-                        font.weight: parent.isToday ? Tokens.font.weight.semibold : Tokens.font.weight.regular
+                        font.pixelSize: Typography.size.body
+                        font.weight: parent.isToday ? Typography.weight.semibold : Typography.weight.regular
                     }
 
                     MouseArea {

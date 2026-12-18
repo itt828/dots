@@ -1,22 +1,34 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import qs.core
-import qs.core.services
+import qs.core.backend
 
 QtObject {
     id: root
 
-    required property OverlayHandle overlay
+    required property QtObject overlay
     readonly property bool visible: overlay.visible
     readonly property string focusedOutputName: overlay.output
+    required property string defaultCategory
+    required property string queryMethod
+    property list<string> refreshOn: []
+
     property bool _queryPending: false
     property string query: ""
-    required property string defaultCategory
     property var scopes: []
     property var shortcuts: ({})
 
     signal activated(var item)
     signal submittedWithoutResult
+    signal closeRequested
+    onCloseRequested: overlay.close()
+
+    readonly property Connections overlayConnection: Connections {
+        target: root.overlay
+
+        function onOptionsChanged(): void {
+            root.prepare(root.overlay.options.scope ?? "");
+        }
+    }
 
     readonly property var parsed: parse(query)
     readonly property string category: parsed.category
@@ -71,20 +83,11 @@ QtObject {
             refreshTimer.stop();
     }
 
-    function close(): void {
-        overlay.close();
-    }
-
-    readonly property Connections overlayConnection: Connections {
-        target: root.overlay
-
-        function onOptionsChanged(): void {
-            root.query = "";
-            const scope = root.overlay.options.scope;
-            if (scope)
-                root.setCategory(scope);
-            root.refresh();
-        }
+    function prepare(scope: string): void {
+        query = "";
+        if (scope)
+            setCategory(scope);
+        refresh();
     }
 
     function setCategory(value: string): void {
@@ -121,7 +124,7 @@ QtObject {
                 root.refresh();
         }
         function onEventReceived(name: string, value: var): void {
-            if (root.visible && root.overlay === Overlays.launcher && (name === "applications" || name === "config"))
+            if (root.visible && root.refreshOn.includes(name))
                 root.refresh();
         }
     }
@@ -131,8 +134,7 @@ QtObject {
         onTriggered: {
             const revision = root._queryRevision;
             root._queryPending = true;
-            const method = root.overlay === Overlays.clipboard ? "clipboard.query" : "launcher.query";
-            BackendClient.request(method, { query: root.parsed.text, scope: root.category }, (value, error) => {
+            BackendClient.request(root.queryMethod, { query: root.parsed.text, scope: root.category }, (value, error) => {
                 if (revision !== root._queryRevision || !root.visible || root.choosingScope)
                     return;
                 root._queryPending = false;

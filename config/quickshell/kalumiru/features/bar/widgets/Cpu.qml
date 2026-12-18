@@ -1,6 +1,6 @@
 import QtQuick
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.foundations
+
 Item {
     id: root
     implicitWidth: display.implicitWidth
@@ -10,7 +10,7 @@ Item {
 
     required property var cpuService
 
-    Ui.BarValue {
+    BarValue {
         id: display
         value: cpuService.usage
         iconName: Icons.cpu

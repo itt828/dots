@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import qs.core.ui.foundations
-import qs.core.services
-import qs.core
+import qs.core.backend
+import qs.design.foundations
+
 Rectangle {
     id: root
 
@@ -64,19 +64,10 @@ Rectangle {
     Timer {
         interval: 2000
         repeat: true
-        running: Overlays.controlCenter.visible
+        running: root.visible && root.Window.visibility !== Window.Hidden
+        triggeredOnStart: true
         onTriggered: root.refresh()
     }
-
-    Connections {
-        target: Overlays.controlCenter
-        function onVisibleChanged(): void {
-            if (Overlays.controlCenter.visible)
-                root.refresh();
-        }
-    }
-
-    Component.onCompleted: refresh()
 
     RowLayout {
         anchors.fill: parent
@@ -88,28 +79,28 @@ Rectangle {
             spacing: Tokens.space.xxs
 
             Text {
-                font.pixelSize: Tokens.font.size.body
-                font.weight: Tokens.font.weight.regular
+                font.pixelSize: Typography.size.body
+                font.weight: Typography.weight.regular
                 text: "キーボードバックライト"
                 color: Colors.content.primary
-                font.family: Tokens.font.family.ui
+                font.family: Typography.family.ui
             }
 
             Text {
-                font.weight: Tokens.font.weight.regular
+                font.weight: Typography.weight.regular
                 text: "クリックで オフ → 弱 → 強 を切り替え"
                 color: Colors.content.secondary
-                font.family: Tokens.font.family.ui
-                font.pixelSize: Tokens.font.size.label
+                font.family: Typography.family.ui
+                font.pixelSize: Typography.size.label
             }
         }
 
         Text {
-            font.pixelSize: Tokens.font.size.body
-            font.weight: Tokens.font.weight.regular
+            font.pixelSize: Typography.size.body
+            font.weight: Typography.weight.regular
             text: !root.available ? "利用不可" : root.level === 0 ? "オフ" : root.level === root.maxLevel ? "強" : "弱"
             color: root.available && root.level > 0 ? Colors.progress.fill : Colors.content.secondary
-            font.family: Tokens.font.family.ui
+            font.family: Typography.family.ui
         }
     }
 

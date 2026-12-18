@@ -23,8 +23,11 @@ ruby = "latest"
 "gem:solargraph" = "latest"
 "npm:sass" = "latest"
 "npm:wrangler" = "latest"
-cf = "latest"
+cloudflare-cf = "latest"
 cloudflared = "latest"
+"go:github.com/nametake/golangci-lint-langserver" = "latest"
+"cargo:https://github.com/MystiaFin/amane" = { version = "branch:main", crate = "amane-cli" }
+"npm:@bitwarden/cli" = "latest"
 
 
 [tasks.update-git-tools]

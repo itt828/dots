@@ -1,11 +1,11 @@
-import qs.core.ui.foundations
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import QtQuick.Controls.Fusion
+import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Rectangle {
     id: root
@@ -55,7 +55,7 @@ Rectangle {
         NumberAnimation on opacity {
             from: 0
             to: 1
-            duration: Tokens.motion.enter
+            duration: Motion.enter
             easing.type: Easing.OutCubic
         }
 
@@ -66,10 +66,10 @@ Rectangle {
 
             Text {
                 id: timeLabel
-                font.weight: Tokens.font.weight.regular
-                font.family: Tokens.font.family.ui
+                font.weight: Typography.weight.regular
+                font.family: Typography.family.ui
                 Layout.alignment: Qt.AlignHCenter
-                font.pixelSize: Tokens.font.size.clock
+                font.pixelSize: Typography.size.clock
                 color: Colors.content.onInverse
                 verticalAlignment: Text.AlignVCenter
 
@@ -85,10 +85,10 @@ Rectangle {
 
             Text {
                 id: dateLabel
-                font.weight: Tokens.font.weight.regular
-                font.family: Tokens.font.family.ui
+                font.weight: Typography.weight.regular
+                font.family: Typography.family.ui
                 Layout.alignment: Qt.AlignHCenter
-                font.pixelSize: Tokens.font.size.display
+                font.pixelSize: Typography.size.display
                 color: Colors.content.onInverse
                 verticalAlignment: Text.AlignVCenter
 
@@ -111,7 +111,7 @@ Rectangle {
             TextField {
                 id: passwordBox
 
-                font: Tokens.font.body
+                font: Typography.body
                 implicitWidth: 300
                 implicitHeight: 40
                 padding: Tokens.space.base
@@ -189,12 +189,12 @@ Rectangle {
                 Text {
                     id: failureLabel
 
-                    font.weight: Tokens.font.weight.regular
+                    font.weight: Typography.weight.regular
                     anchors.centerIn: parent
                     text: "Incorrect password"
                     color: Colors.status.error.foreground
-                    font.family: Tokens.font.family.ui
-                    font.pixelSize: Tokens.font.size.body
+                    font.family: Typography.family.ui
+                    font.pixelSize: Typography.size.body
                 }
             }
         }
@@ -218,11 +218,11 @@ Rectangle {
                 }
 
                 Text {
-                    font.weight: Tokens.font.weight.regular
+                    font.weight: Typography.weight.regular
                     text: root.mediaPlayer ? (root.mediaPlayer.isPlaying ? "一時停止" : "再生") : "メディアなし"
                     color: Colors.content.primary
-                    font.family: Tokens.font.family.ui
-                    font.pixelSize: Tokens.font.size.body
+                    font.family: Typography.family.ui
+                    font.pixelSize: Typography.size.body
                 }
             }
 

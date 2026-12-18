@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Item {
     id: root
@@ -29,7 +29,7 @@ Item {
 
     Ui.WindowShadow {
         surface: background
-        preset: Tokens.shadow.bar
+        preset: Elevation.bar
     }
 
     Rectangle {

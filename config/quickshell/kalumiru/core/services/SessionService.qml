@@ -1,17 +1,19 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
-import qs.core
+import qs.core.backend
 
 QtObject {
     id: root
+
+    signal locking()
 
     property bool lockRequested: false
     property bool secure: false
     property bool suspendPending: false
 
     function lock(): void {
-        Overlays.close();
+        locking();
         lockRequested = true;
     }
 

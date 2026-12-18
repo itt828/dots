@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Rectangle {
     id: root
@@ -25,11 +25,11 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             Text {
-                font.family: Tokens.font.family.ui
+                font.family: Typography.family.ui
                 text: "履歴  ·  " + root.notificationService.history.count
                 color: Colors.content.primary
-                font.pixelSize: Tokens.font.size.subtitle
-                font.weight: Tokens.font.weight.semibold
+                font.pixelSize: Typography.size.subtitle
+                font.weight: Typography.weight.semibold
                 Layout.fillWidth: true
             }
             Ui.Button {
@@ -57,7 +57,7 @@ Rectangle {
                 Ui.NumberAnimation {
                     property: "opacity"
                     to: 0
-                    duration: Tokens.motion.exit
+                    duration: Motion.exit
                 }
             }
             displaced: Transition {
@@ -83,9 +83,9 @@ Rectangle {
             }
 
             Text {
-                font.pixelSize: Tokens.font.size.body
-                font.weight: Tokens.font.weight.regular
-                font.family: Tokens.font.family.ui
+                font.pixelSize: Typography.size.body
+                font.weight: Typography.weight.regular
+                font.family: Typography.family.ui
                 anchors.centerIn: parent
                 text: "新しい通知はありません"
                 visible: list.count === 0

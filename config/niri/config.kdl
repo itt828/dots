@@ -67,10 +67,13 @@ layout {
         inactive-color "#00000060"
     }
 }
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+animations {
+}
 
-layer-rule {
-    match namespace="^awww-daemon$"
-    place-within-backdrop true
+window-rule {
+    geometry-corner-radius 8
+    clip-to-geometry true
 }
 
 blur {
@@ -79,6 +82,12 @@ blur {
     noise 0.015
     saturation 1.1
 }
+
+layer-rule {
+    match namespace="^awww-daemon$"
+    place-within-backdrop true
+}
+
 
 layer-rule {
     match namespace="^kalumiru:"
@@ -105,13 +114,6 @@ window-rule {
 }
 
 
-screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
-animations {
-}
-window-rule {
-    geometry-corner-radius 8
-    clip-to-geometry true
-}
 window-rule {
     match app-id=r#"^net.thunderbird.Thunderbird$"#
     default-column-width {
@@ -140,7 +142,25 @@ window-rule {
         proportion 1.0
     }
 }
+window-rule {
+    match app-id="org.inkscape.Inkscape"
+    default-column-width {
+        proportion 1.0
+    }
+}
+window-rule {
+    match app-id=r#"^openlogi.*osd$"#
+    open-floating true
+    open-focused false
+}
 
+
+window-rule {
+    match app-id="(?i)^chatgpt" is-floating=true
+    draw-border-with-background false
+    border { off; }
+    shadow { off; }
+}
 spawn-at-startup "qs" "-c" "kalumiru"
 // spawn-at-startup "sh" "-c" "ags run --gtk 4"
 spawn-at-startup "xwayland-satellite"
@@ -171,12 +191,16 @@ binds {
     XF86AudioMute        allow-when-locked=true { spawn "pactl" "set-sink-mute" "@DEFAULT_SINK@" "toggle"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn "pactl" "set-sink-volume" "@DEFAULT_SINK@" "+5%"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "pactl" "set-sink-volume" "@DEFAULT_SINK@" "-5%"; }
+    Ctrl+XF86AudioRaiseVolume allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
+    Ctrl+XF86AudioLowerVolume allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+    Ctrl+Shift+XF86AudioLowerVolume allow-when-locked=true {spawn "brightnessctl" "set" "1"; }
     XF86Favorites allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
     XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86AudioMicMute     allow-when-locked=true { spawn "pactl" "set-source-mute" "@DEFAULT_SOURCE@" "toggle"; }
+    Ctrl+XF86AudioMute     allow-when-locked=true { spawn "pactl" "set-source-mute" "@DEFAULT_SOURCE@" "toggle"; }
     XF86MonBrightnessDown allow-when-locked=true {spawn "brightnessctl" "set" "5%-"; }
     Super+XF86MonBrightnessDown allow-when-locked=true {spawn "brightnessctl" "set" "1"; }
     XF86MonBrightnessUp allow-when-locked=true {spawn "brightnessctl" "set" "+5%"; }
@@ -286,6 +310,7 @@ binds {
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
     Mod+W { toggle-column-tabbed-display; }
     Print { screenshot; }
+    Super+Shift+S { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }

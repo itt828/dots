@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Quickshell.Networking
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 ColumnLayout {
     id: root
@@ -187,8 +187,8 @@ ColumnLayout {
 
                     Controls.TextField {
                         id: input
-                        font.pixelSize: Tokens.font.size.body
-                        font.weight: Tokens.font.weight.regular
+                        font.pixelSize: Typography.size.body
+                        font.weight: Typography.weight.regular
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         implicitHeight: 34
@@ -196,7 +196,7 @@ ColumnLayout {
                         Accessible.name: placeholderText
                         echoMode: TextInput.Password
                         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhHiddenText
-                        font.family: Tokens.font.family.ui
+                        font.family: Typography.family.ui
                         onAccepted: prompt.connectWithPassword()
                         Keys.onEscapePressed: root.passwordNetwork = null
                     }

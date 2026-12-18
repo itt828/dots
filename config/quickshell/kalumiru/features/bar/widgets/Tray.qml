@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.SystemTray
-import qs.core.ui.foundations
+import qs.design.foundations
 
 Flickable {
     id: root

@@ -2,9 +2,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
 import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
+
 Pill {
     id: root
 
@@ -33,7 +35,7 @@ Pill {
     function updateTrack(): void {
         if (!trackTitle)
             return;
-        if (Tokens.motion.enabled && reveal >= 0.95 && displayedTitle && (displayedTitle !== trackTitle || displayedArtist !== trackArtist)) {
+        if (Motion.enabled && reveal >= 0.95 && displayedTitle && (displayedTitle !== trackTitle || displayedArtist !== trackArtist)) {
             trackMotion.stop();
             trackReveal = 0;
             trackMotion.start();
@@ -46,14 +48,14 @@ Pill {
     function updateReveal(): void {
         const end = presenting ? 1 : 0;
         capsuleMotion.stop();
-        if (!Tokens.motion.enabled || reveal === end) {
+        if (!Motion.enabled || reveal === end) {
             reveal = end;
             return;
         }
 
         capsuleMotion.from = reveal;
         capsuleMotion.to = end;
-        capsuleMotion.duration = presenting ? Tokens.motion.enter : Tokens.motion.exit;
+        capsuleMotion.duration = presenting ? Motion.enter : Motion.exit;
         capsuleMotion.easing.type = presenting ? Easing.OutCubic : Easing.InCubic;
         capsuleMotion.start();
     }
@@ -68,9 +70,9 @@ Pill {
     onTrackArtChanged: Qt.callLater(updateTrack)
 
     Connections {
-        target: Tokens.motion
+        target: Motion
         function onEnabledChanged(): void {
-            if (!Tokens.motion.enabled) {
+            if (!Motion.enabled) {
                 root.updateReveal();
                 trackMotion.stop();
                 root.trackReveal = 1;
@@ -89,7 +91,7 @@ Pill {
         target: root
         property: "trackReveal"
         to: 1
-        duration: Tokens.motion.normal
+        duration: Motion.normal
     }
 
     Item {
@@ -155,9 +157,9 @@ Pill {
                         Layout.fillWidth: true
                         text: root.displayedTitle + (root.displayedArtist ? " · " + root.displayedArtist : "")
                         color: Colors.content.primary
-                        font.family: Tokens.font.family.ui
-                        font.pixelSize: Tokens.font.size.label
-                        font.weight: Tokens.font.weight.semibold
+                        font.family: Typography.family.ui
+                        font.pixelSize: Typography.size.label
+                        font.weight: Typography.weight.semibold
                         textFormat: Text.PlainText
                     }
                 }

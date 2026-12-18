@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
+import qs.design.components as Ui
+import qs.design.foundations
 import qs.features.controlCenter.widgets
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
 
 ColumnLayout {
     id: root

@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Layouts
+import qs.design.components as Ui
+import qs.design.foundations
 import qs.features.notifications as NotificationUi
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
 
 Ui.PanelCard {
     id: root
@@ -62,7 +62,7 @@ Ui.PanelCard {
 
         Ui.WindowShadow {
             surface: popup
-            preset: Tokens.shadow.toast
+            preset: Elevation.toast
         }
 
         NotificationUi.NotificationPopup {
@@ -140,8 +140,8 @@ Ui.PanelCard {
             color: Colors.content.primary
             selectionColor: Colors.selection.text.background
             selectedTextColor: Colors.selection.text.foreground
-            font.family: Tokens.font.family.ui
-            font.pixelSize: Tokens.font.size.body
+            font.family: Typography.family.ui
+            font.pixelSize: Typography.size.body
             Accessible.name: "通知本文"
 
             background: Rectangle {

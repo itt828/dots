@@ -3,12 +3,15 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
 import qs.core.services
-import qs.core
+import qs.design.components as Ui
+import qs.design.foundations
+
 Scope {
     id: root
+
+    required property var screens
+    required property bool suppressed
 
     property bool active: false
     property string title: ""
@@ -38,7 +41,7 @@ Scope {
     }
 
     function show(title, detail, icon, value, showLevel) {
-        if (Overlays.controlCenter.visible)
+        if (root.suppressed)
             return;
         root.title = title;
         root.detail = detail;
@@ -127,7 +130,7 @@ Scope {
     }
 
     Variants {
-        model: Quickshell.screens.filter(screen => SettingsService.targetScreens.length === 0 || SettingsService.targetScreens.includes(screen.name))
+        model: root.screens
 
         PanelWindow {
             id: osdWindow
@@ -144,14 +147,14 @@ Scope {
                 item: osdContent.blurActive ? osdContent : null
                 radius: Tokens.corner.xxl
             }
-            implicitWidth: 320 + Tokens.shadow.window.padding * 2
-            implicitHeight: 94 + Tokens.shadow.window.padding * 2
+            implicitWidth: 320 + Elevation.window.padding * 2
+            implicitHeight: 94 + Elevation.window.padding * 2
 
             anchors {
                 bottom: true
             }
             margins {
-                bottom: 64 - Tokens.shadow.window.padding
+                bottom: 64 - Elevation.window.padding
             }
 
             mask: Region {
@@ -169,7 +172,7 @@ Scope {
                 entryX: 0
                 entryY: 12
                 anchors.fill: parent
-                anchors.margins: Tokens.shadow.window.padding
+                anchors.margins: Elevation.window.padding
                 color: Colors.withAlpha(Colors.surface.floating, Tokens.material.floatingOpacity)
                 radius: Tokens.corner.xxl
                 border.color: Colors.withAlpha(Colors.border.subtle, Tokens.material.floatingBorderOpacity)
@@ -197,9 +200,9 @@ Scope {
 
                             Text {
                                 text: root.title
-                                font.family: Tokens.font.family.ui
-                                font.pixelSize: Tokens.font.size.body
-                                font.weight: Tokens.font.weight.bold
+                                font.family: Typography.family.ui
+                                font.pixelSize: Typography.size.body
+                                font.weight: Typography.weight.bold
                                 color: Colors.content.primary
                             }
 
@@ -208,21 +211,21 @@ Scope {
                             }
 
                             Text {
-                                font.weight: Tokens.font.weight.regular
+                                font.weight: Typography.weight.regular
                                 visible: root.showLevel
                                 text: Math.round(root.value * 100) + "%"
-                                font.family: Tokens.font.family.ui
-                                font.pixelSize: Tokens.font.size.body
+                                font.family: Typography.family.ui
+                                font.pixelSize: Typography.size.body
                                 color: Colors.content.primary
                             }
                         }
 
                         Ui.MarqueeText {
-                            font.weight: Tokens.font.weight.regular
+                            font.weight: Typography.weight.regular
                             visible: root.detail !== ""
                             text: root.detail
-                            font.family: Tokens.font.family.ui
-                            font.pixelSize: Tokens.font.size.label
+                            font.family: Typography.family.ui
+                            font.pixelSize: Typography.size.label
                             color: Colors.content.secondary
                             Layout.fillWidth: true
                         }

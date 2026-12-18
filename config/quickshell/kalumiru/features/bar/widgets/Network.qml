@@ -1,7 +1,6 @@
 import QtQuick
-import qs.core.ui.foundations
-import qs.core
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Rectangle {
     id: root
@@ -14,11 +13,11 @@ Rectangle {
     scale: area.pressed ? 0.96 : 1
     Behavior on scale {
         Ui.NumberAnimation {
-            duration: Tokens.motion.fast
+            duration: Motion.fast
         }
     }
 
-    required property string outputName
+    signal clicked()
     required property var networkService
     property bool showLabel: true
 
@@ -76,6 +75,6 @@ Rectangle {
         id: area
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: Overlays.controlCenter.open(root.outputName, { page: "network" })
+        onClicked: root.clicked()
     }
 }

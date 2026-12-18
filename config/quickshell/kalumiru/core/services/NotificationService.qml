@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.Notifications
+import qs.core.settings
 
 Item {
     id: root

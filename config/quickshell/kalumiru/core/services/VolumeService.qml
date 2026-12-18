@@ -1,8 +1,9 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell.Services.Pipewire
 import Quickshell.Io
+import Quickshell.Services.Pipewire
+import qs.core.backend
 
 QtObject {
     id: root

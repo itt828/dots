@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Flow {
     id: root
@@ -28,20 +28,20 @@ Flow {
             scale: categoryArea.pressed ? 0.96 : 1
             Behavior on scale {
                 Ui.NumberAnimation {
-                    duration: Tokens.motion.fast
+                    duration: Motion.fast
                 }
             }
             Text {
                 id: categoryText
-                font.weight: Tokens.font.weight.regular
+                font.weight: Typography.weight.regular
                 anchors.centerIn: parent
                 text: {
                     const category = categoryChip.modelData;
                     return category.prefix ? category.prefix + "  " + category.label : category.label;
                 }
                 color: root.selectedCategory === categoryChip.modelData.key ? Colors.selection.item.foreground : Colors.content.secondary
-                font.family: Tokens.font.family.ui
-                font.pixelSize: Tokens.font.size.label
+                font.family: Typography.family.ui
+                font.pixelSize: Typography.size.label
             }
             MouseArea {
                 id: categoryArea

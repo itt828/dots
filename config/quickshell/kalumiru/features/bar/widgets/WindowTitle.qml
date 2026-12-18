@@ -1,14 +1,14 @@
 import QtQuick
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Ui.MarqueeText {
-    font.weight: Tokens.font.weight.regular
+    font.weight: Typography.weight.regular
     required property var windowService
 
     visible: text !== ""
     text: windowService.focusedWindowTitle
     color: Colors.content.secondary
-    font.family: Tokens.font.family.ui
-    font.pixelSize: Tokens.font.size.body
+    font.family: Typography.family.ui
+    font.pixelSize: Typography.size.body
 }

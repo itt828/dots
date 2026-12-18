@@ -1,13 +1,14 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls as Controls
+import QtQuick.Layouts
 import Quickshell.Services.UPower
-import qs.features.controlCenter.widgets
-import qs.core
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
 import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
+import qs.features.controlCenter.services
+import qs.features.controlCenter.widgets
 
 Flickable {
     id: root
@@ -15,6 +16,11 @@ Flickable {
     required property bool compact
     required property string outputName
     signal openPage(string page)
+    signal displaySettingsRequested()
+    signal notificationsRequested()
+    signal clipboardRequested()
+    signal powerRequested(Item anchor)
+    signal screenshotRequested()
 
     readonly property var battery: UPower.displayDevice
     readonly property int connectedBluetoothCount: BluetoothService.devices.filter(device => device.connected).length
@@ -131,13 +137,13 @@ Flickable {
             }
         }
         Text {
-            font.weight: Tokens.font.weight.regular
+            font.weight: Typography.weight.regular
             Layout.preferredWidth: 39
             horizontalAlignment: Text.AlignRight
             text: level.enabled ? Math.round(level.value * 100) + "%" : "—"
             color: Colors.content.secondary
-            font.family: Tokens.font.family.ui
-            font.pixelSize: Tokens.font.size.label
+            font.family: Typography.family.ui
+            font.pixelSize: Typography.size.label
         }
     }
 
@@ -171,14 +177,14 @@ Flickable {
                 icon: Icons.moon
                 detail: NotificationService.dnd ? "オン" : NotificationService.history.count + " 件の通知"
                 checked: NotificationService.dnd
-                onDetailsRequested: root.Overlays.notifications.open(root.outputName)
+                onDetailsRequested: root.notificationsRequested()
             }
             QuickTile {
                 label: "夜間モード"
                 icon: Icons.sun
                 detail: AppearanceService.canSetNight ? (checked ? "オン" : "オフ") : "wlsunset が必要"
                 checked: AppearanceService.nightEnabled
-                onDetailsRequested: Overlays.controlCenter.open(root.outputName, { page: "settings", section: "display" })
+                onDetailsRequested: root.displaySettingsRequested()
             }
         }
 
@@ -221,7 +227,7 @@ Flickable {
                 text: "スクショ"
                 labelSize: 11
                 horizontalPadding: Tokens.space.sm
-                onClicked: ScreenTools.screenshot()
+                onClicked: root.screenshotRequested()
             }
             Ui.Button {
                 Layout.fillWidth: true
@@ -236,7 +242,7 @@ Flickable {
                 text: "コピー履歴"
                 labelSize: 11
                 horizontalPadding: Tokens.space.sm
-                onClicked: Overlays.clipboard.open(root.outputName)
+                onClicked: root.clipboardRequested()
             }
             Ui.Button {
                 Layout.fillWidth: true
@@ -248,12 +254,12 @@ Flickable {
         }
 
         Ui.MarqueeText {
-            font.weight: Tokens.font.weight.regular
+            font.weight: Typography.weight.regular
             Layout.fillWidth: true
             visible: RecorderService.status !== ""
             text: RecorderService.status
-            font.family: Tokens.font.family.ui
-            font.pixelSize: Tokens.font.size.label
+            font.family: Typography.family.ui
+            font.pixelSize: Typography.size.label
             color: Colors.content.secondary
         }
 
@@ -300,7 +306,7 @@ Flickable {
                 icon: Icons.power
                 toolTip: "電源"
                 variant: Ui.Button.Ghost
-                onClicked: Overlays.powerMenu.toggle(root.outputName, { anchor: powerButton })
+                onClicked: root.powerRequested(powerButton)
             }
         }
     }

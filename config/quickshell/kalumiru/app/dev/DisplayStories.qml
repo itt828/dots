@@ -1,8 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
+import qs.features.bar.widgets as BarUi
 
 ColumnLayout {
     Layout.fillWidth: true
@@ -82,14 +83,14 @@ ColumnLayout {
         }
 
         Ui.SectionLabel {
-            text: "Ui.BarValue / Ui.CircularValue"
+            text: "BarUi.BarValue / Ui.CircularValue"
         }
 
         Flow {
             Layout.fillWidth: true
             spacing: Tokens.space.xl
 
-            Ui.BarValue {
+            BarUi.BarValue {
                 iconName: Icons.volumeMedium
                 value: 0.4
                 progressColor: Colors.progress.fill
@@ -114,13 +115,13 @@ ColumnLayout {
         }
 
         Ui.MarqueeText {
-            font.weight: Tokens.font.weight.regular
+            font.weight: Typography.weight.regular
             Layout.fillWidth: true
             Layout.maximumWidth: 200
             text: sampleText.text
             color: Colors.content.primary
-            font.family: Tokens.font.family.ui
-            font.pixelSize: Tokens.font.size.body
+            font.family: Typography.family.ui
+            font.pixelSize: Typography.size.body
         }
     }
 }

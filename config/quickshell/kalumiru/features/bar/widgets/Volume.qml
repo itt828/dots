@@ -1,7 +1,6 @@
 import QtQuick
-import qs.core.ui.foundations
-import qs.core
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Rectangle {
     id: root
@@ -14,14 +13,14 @@ Rectangle {
     scale: area.pressed ? 0.94 : 1
     Behavior on scale {
         Ui.NumberAnimation {
-            duration: Tokens.motion.fast
+            duration: Motion.fast
         }
     }
 
     onCurrentVolumeChanged: highlight.flash()
     onIsMutedChanged: highlight.flash()
 
-    required property string outputName
+    signal clicked()
     required property var volumeService
     property real currentVolume: volumeService.volume
     property bool isMuted: volumeService.muted
@@ -60,7 +59,7 @@ Rectangle {
     MouseArea {
         id: area
         anchors.fill: parent
-        onClicked: Overlays.controlCenter.open(root.outputName, { page: "audio" })
+        onClicked: root.clicked()
         cursorShape: Qt.PointingHandCursor
         hoverEnabled: true
         Ui.ToolTip {

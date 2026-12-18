@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell.Services.UPower
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Row {
     id: root

@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Ui.PopupSurface {
     id: root
@@ -124,11 +124,11 @@ Ui.PopupSurface {
                 Layout.fillWidth: true
             }
             Text {
-                font.weight: Tokens.font.weight.regular
+                font.weight: Typography.weight.regular
                 text: root.footerActionText
                 color: Colors.content.secondary
-                font.family: Tokens.font.family.ui
-                font.pixelSize: Tokens.font.size.label
+                font.family: Typography.family.ui
+                font.pixelSize: Typography.size.label
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor

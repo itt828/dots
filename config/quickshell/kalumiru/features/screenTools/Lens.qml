@@ -1,12 +1,11 @@
 import QtQuick
-import qs.core.services
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Ui.RegionSelector {
     active: LensService.selecting
     prompt: "Google Lens: 範囲をドラッグ • 右クリックでキャンセル"
-    promptFont: Tokens.font.body
+    promptFont: Typography.body
     dimOpacity: 0.4
     selectionOpacity: 0.2
     selectionBorderWidth: Tokens.stroke.selectionEmphasis

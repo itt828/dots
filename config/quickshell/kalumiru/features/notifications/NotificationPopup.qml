@@ -1,19 +1,19 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Effects
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Notifications
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
-import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
 Ui.PopupSurface {
     id: root
 
     property var notification
     property bool isPopup: true
     animated: isPopup
-    entryX: Tokens.motion.toastSlide
+    entryX: Motion.toastSlide
     entryY: -4
     closedScale: 0.975
 
@@ -126,12 +126,12 @@ Ui.PopupSurface {
                 RowLayout {
                     Layout.fillWidth: true
                     Text {
-                        font.weight: Tokens.font.weight.regular
+                        font.weight: Typography.weight.regular
                         color: Colors.content.primary
                         textFormat: Text.PlainText
-                        font.family: Tokens.font.family.ui
+                        font.family: Typography.family.ui
                         text: root.appName
-                        font.pixelSize: Tokens.font.size.caption
+                        font.pixelSize: Typography.size.caption
                         opacity: 0.7
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
@@ -152,20 +152,20 @@ Ui.PopupSurface {
                 Ui.MarqueeText {
                     color: Colors.content.primary
                     textFormat: Text.PlainText
-                    font.family: Tokens.font.family.ui
+                    font.family: Typography.family.ui
                     text: root.summary
-                    font.weight: Tokens.font.weight.bold
-                    font.pixelSize: Tokens.font.size.body
+                    font.weight: Typography.weight.bold
+                    font.pixelSize: Typography.size.body
                     Layout.fillWidth: true
                 }
 
                 Ui.MarqueeText {
-                    font.weight: Tokens.font.weight.regular
+                    font.weight: Typography.weight.regular
                     color: Colors.content.primary
                     textFormat: Text.PlainText
-                    font.family: Tokens.font.family.ui
+                    font.family: Typography.family.ui
                     text: root.body
-                    font.pixelSize: Tokens.font.size.label
+                    font.pixelSize: Typography.size.label
                     wrapMode: Text.Wrap
                     maximumLineCount: root.isPopup ? 4 : 12
                     Layout.fillWidth: true
@@ -215,7 +215,7 @@ Ui.PopupSurface {
             Layout.fillWidth: true
             to: root.duration
             value: root.remaining
-            animationDuration: Tokens.motion.enabled && !root.paused ? countdown.interval : 0
+            animationDuration: Motion.enabled && !root.paused ? countdown.interval : 0
             animationEasing: Easing.Linear
             opacity: root.paused ? 0.65 : 1
             Accessible.role: Accessible.ProgressBar

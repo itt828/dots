@@ -1,7 +1,7 @@
 import QtQuick
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
-import qs.core
+import qs.design.components as Ui
+import qs.design.foundations
+
 Rectangle {
     id: root
     implicitWidth: display.implicitWidth + 16
@@ -13,12 +13,12 @@ Rectangle {
     scale: area.pressed ? 0.94 : 1
     Behavior on scale {
         Ui.NumberAnimation {
-            duration: Tokens.motion.fast
+            duration: Motion.fast
         }
     }
 
     required property var notificationService
-    required property string outputName
+    signal clicked()
 
     Ui.HighlightEffect {
         id: highlight
@@ -59,6 +59,6 @@ Rectangle {
         id: area
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: Overlays.notifications.toggle(root.outputName)
+        onClicked: root.clicked()
     }
 }

@@ -4,15 +4,20 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import qs.core.ui.foundations
 import Quickshell.Io
-import qs.core
-import qs.features.controlCenter.widgets
-import qs.core.ui.components as Ui
 import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
+import qs.features.controlCenter.services
+import qs.features.controlCenter.widgets
 
 ColumnLayout {
     id: root
+
+    signal sectionRequested(string section)
+    signal searchRequested(string scope)
+    signal clipboardRequested()
 
     required property string outputName
     readonly property bool modalDialogOpen: sectionsStack.selectedPage?.modalDialogOpen ?? false
@@ -78,12 +83,12 @@ ColumnLayout {
                     width: body.columns === 2 ? 110 : implicitWidth
                     implicitHeight: 31
                     horizontalPadding: Tokens.space.xs
-                    labelSize: Tokens.font.size.label
+                    labelSize: Typography.size.label
                     text: modelData.label
                     variant: Ui.Button.Ghost
                     highlighted: root.currentSection === modelData.key
                     checkable: true
-                    onClicked: Overlays.controlCenter.open(root.outputName, { page: "settings", section: modelData.key })
+                    onClicked: root.sectionRequested(modelData.key)
                 }
             }
         }
@@ -295,7 +300,7 @@ ColumnLayout {
                         text: "画像を選ぶ"
                         implicitHeight: 32
                         horizontalPadding: Tokens.space.sm
-                        labelSize: Tokens.font.size.label
+                        labelSize: Typography.size.label
                         enabled: AppearanceService.canSetWallpaper
                         onClicked: wallpaperDialog.open()
                     }
@@ -339,7 +344,7 @@ ColumnLayout {
                             toolTip: searchRow.modelData.label + "を検索"
                             implicitHeight: 27
                             horizontalPadding: Tokens.space.md
-                            onClicked: Overlays.launcher.open(root.outputName, { scope: searchRow.modelData.key })
+                            onClicked: root.searchRequested(searchRow.modelData.key)
                         }
                     }
                 }
@@ -357,7 +362,7 @@ ColumnLayout {
                         toolTip: "クリップボード履歴を開く"
                         implicitHeight: 27
                         horizontalPadding: Tokens.space.md
-                        onClicked: Overlays.clipboard.open(root.outputName)
+                        onClicked: root.clipboardRequested()
                     }
                 }
             }
@@ -416,7 +421,7 @@ ColumnLayout {
             Ui.Button {
                 text: "サンプル通知を表示"
                 icon: Icons.bell
-                labelSize: Tokens.font.size.label
+                labelSize: Typography.size.label
                 horizontalPadding: Tokens.space.md
                 onClicked: sampleNotification.running = true
 

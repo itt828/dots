@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
-import qs.features.controlCenter
+import qs.design.components as Ui
+import qs.design.foundations
+import qs.features.controlCenter.services
 
 ColumnLayout {
     spacing: Tokens.space.base
@@ -14,11 +14,11 @@ ColumnLayout {
             icon: Icons.clock
 
             Text {
-                font.weight: Tokens.font.weight.regular
+                font.weight: Typography.weight.regular
                 text: FocusTimerService.formatTime(FocusTimerService.remaining)
                 color: Colors.content.primary
-                font.family: Tokens.font.family.mono
-                font.pixelSize: Tokens.font.size.title
+                font.family: Typography.family.mono
+                font.pixelSize: Typography.size.title
             }
         }
 

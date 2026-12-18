@@ -3,6 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.core.backend
+import qs.core.settings
+
 QtObject {
     id: root
 

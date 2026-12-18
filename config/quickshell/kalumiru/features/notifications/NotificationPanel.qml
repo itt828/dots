@@ -2,15 +2,17 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.core
 import qs.core.services
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Scope {
     id: root
 
+    required property QtObject overlay
     required property var popupTriggerRegion
+
+    signal settingsRequested(string output)
 
     Variants {
         model: Quickshell.screens
@@ -21,9 +23,9 @@ Scope {
             WlrLayershell.namespace: "kalumiru:notifications"
             WlrLayershell.keyboardFocus: popupActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             popupSurface: notificationContent
-            popupActive: Overlays.notifications.shown(modelData.name)
+            popupActive: root.overlay.shown(modelData.name)
             passthroughRegion: root.popupTriggerRegion(window.screen)
-            onDismissed: Overlays.notifications.close()
+            onDismissed: root.overlay.close()
 
             Ui.PopupSurface {
                 id: notificationContent
@@ -45,7 +47,7 @@ Scope {
                     Ui.NumberAnimation {}
                 }
                 focus: shown
-                Keys.onEscapePressed: Overlays.notifications.close()
+                Keys.onEscapePressed: root.overlay.close()
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.AllButtons
@@ -60,16 +62,16 @@ Scope {
                             Text {
                                 text: "通知"
                                 color: Colors.content.primary
-                                font.family: Tokens.font.family.ui
-                                font.pixelSize: Tokens.font.size.title
-                                font.weight: Tokens.font.weight.bold
+                                font.family: Typography.family.ui
+                                font.pixelSize: Typography.size.title
+                                font.weight: Typography.weight.bold
                             }
                             Text {
-                                font.pixelSize: Tokens.font.size.body
-                                font.weight: Tokens.font.weight.regular
+                                font.pixelSize: Typography.size.body
+                                font.weight: Typography.weight.regular
                                 text: NotificationService.history.count + " 件の通知"
                                 color: Colors.content.secondary
-                                font.family: Tokens.font.family.ui
+                                font.family: Typography.family.ui
                             }
                         }
                         Item {
@@ -78,11 +80,11 @@ Scope {
                         Ui.Button {
                             icon: Icons.settings
                             toolTip: "通知設定"
-                            onClicked: Overlays.controlCenter.open(window.modelData.name, { page: "settings", section: "notifications" })
+                            onClicked: root.settingsRequested(window.modelData.name)
                         }
                         Ui.Button {
                             text: "閉じる"
-                            onClicked: Overlays.notifications.close()
+                            onClicked: root.overlay.close()
                         }
                     }
                     RowLayout {

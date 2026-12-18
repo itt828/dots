@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 ColumnLayout {
     id: root
@@ -15,17 +15,17 @@ ColumnLayout {
 
     component TokenValue: Text {
         color: Colors.content.primary
-        font.family: Tokens.font.family.mono
-        font.pixelSize: Tokens.font.size.label
-        font.weight: Tokens.font.weight.regular
+        font.family: Typography.family.mono
+        font.pixelSize: Typography.size.label
+        font.weight: Typography.weight.regular
     }
 
     Text {
         text: "デザイントークン"
         color: Colors.content.primary
-        font.family: Tokens.font.family.ui
-        font.pixelSize: Tokens.font.size.heading
-        font.weight: Tokens.font.weight.bold
+        font.family: Typography.family.ui
+        font.pixelSize: Typography.size.heading
+        font.weight: Typography.weight.bold
     }
 
     Flow {
@@ -56,11 +56,11 @@ ColumnLayout {
         spacing: Tokens.space.base
 
         Ui.SectionLabel {
-            text: "font.family.ui · " + Tokens.font.family.ui
+            text: "font.family.ui · " + Typography.family.ui
         }
 
         Ui.SectionLabel {
-            text: "font.family.mono · " + Tokens.font.family.mono
+            text: "font.family.mono · " + Typography.family.mono
         }
 
         StoryTextField {
@@ -72,13 +72,13 @@ ColumnLayout {
 
         Repeater {
             model: [
-                ["font.size.display", Tokens.font.size.display, "大見出し"],
-                ["font.size.title", Tokens.font.size.title, "パネル見出し"],
-                ["font.size.heading", Tokens.font.size.heading, "見出し"],
-                ["font.size.subtitle", Tokens.font.size.subtitle, "小見出し"],
-                ["font.size.body", Tokens.font.size.body, "本文"],
-                ["font.size.label", Tokens.font.size.label, "ラベル"],
-                ["font.size.caption", Tokens.font.size.caption, "補足"]
+                ["font.size.display", Typography.size.display, "大見出し"],
+                ["font.size.title", Typography.size.title, "パネル見出し"],
+                ["font.size.heading", Typography.size.heading, "見出し"],
+                ["font.size.subtitle", Typography.size.subtitle, "小見出し"],
+                ["font.size.body", Typography.size.body, "本文"],
+                ["font.size.label", Typography.size.label, "ラベル"],
+                ["font.size.caption", Typography.size.caption, "補足"]
             ]
             delegate: ColumnLayout {
                 id: typeSample
@@ -93,11 +93,11 @@ ColumnLayout {
                 }
 
                 Text {
-                    font.weight: Tokens.font.weight.regular
+                    font.weight: Typography.weight.regular
                     Layout.fillWidth: true
                     text: fontSample.text
                     color: Colors.content.primary
-                    font.family: Tokens.font.family.ui
+                    font.family: Typography.family.ui
                     font.pixelSize: typeSample.modelData[1]
                     wrapMode: Text.Wrap
                 }
@@ -110,10 +110,10 @@ ColumnLayout {
 
         Repeater {
             model: [
-                ["font.weight.regular", Tokens.font.weight.regular],
-                ["font.weight.medium", Tokens.font.weight.medium],
-                ["font.weight.semibold", Tokens.font.weight.semibold],
-                ["font.weight.bold", Tokens.font.weight.bold]
+                ["font.weight.regular", Typography.weight.regular],
+                ["font.weight.medium", Typography.weight.medium],
+                ["font.weight.semibold", Typography.weight.semibold],
+                ["font.weight.bold", Typography.weight.bold]
             ]
 
             delegate: RowLayout {
@@ -131,8 +131,8 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: fontSample.text
                     color: Colors.content.primary
-                    font.family: Tokens.font.family.ui
-                    font.pixelSize: Tokens.font.size.body
+                    font.family: Typography.family.ui
+                    font.pixelSize: Typography.size.body
                     font.weight: weightSample.modelData[1]
                     wrapMode: Text.Wrap
                 }
@@ -297,16 +297,16 @@ ColumnLayout {
 
             Repeater {
                 model: [
-                    ["shadow.bar", Tokens.shadow.bar],
-                    ["shadow.toast", Tokens.shadow.toast],
-                    ["shadow.window", Tokens.shadow.window]
+                    ["shadow.bar", Elevation.bar],
+                    ["shadow.toast", Elevation.toast],
+                    ["shadow.window", Elevation.window]
                 ]
 
                 delegate: ColumnLayout {
                     id: shadowSample
 
                     required property var modelData
-                    readonly property Tokens.ShadowStyle preset: modelData[1]
+                    readonly property Elevation.ShadowStyle preset: modelData[1]
                     spacing: Tokens.space.xs
 
                     Item {
@@ -361,10 +361,10 @@ ColumnLayout {
 
         Repeater {
             model: [
-                ["motion.fast", Tokens.motion.fast, "操作への反応"],
-                ["motion.normal", Tokens.motion.normal, "通常の遷移"],
-                ["motion.enter", Tokens.motion.enter, "表示"],
-                ["motion.exit", Tokens.motion.exit, "非表示"]
+                ["motion.fast", Motion.fast, "操作への反応"],
+                ["motion.normal", Motion.normal, "通常の遷移"],
+                ["motion.enter", Motion.enter, "表示"],
+                ["motion.exit", Motion.exit, "非表示"]
             ]
             delegate: ColumnLayout {
                 id: motion

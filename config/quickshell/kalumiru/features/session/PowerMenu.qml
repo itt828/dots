@@ -1,16 +1,16 @@
 pragma ComponentBehavior: Bound
-import Quickshell
-import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
-import qs.core
+import Quickshell
+import Quickshell.Wayland
 import qs.core.services
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Scope {
     id: root
 
+    required property QtObject overlay
     required property var popupTriggerRegion
 
     Variants {
@@ -26,13 +26,13 @@ Scope {
             WlrLayershell.namespace: "kalumiru:power-menu"
             WlrLayershell.keyboardFocus: popupActive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             popupSurface: menuContent
-            popupActive: Overlays.powerMenu.shown(modelData.name)
+            popupActive: root.overlay.shown(modelData.name)
             passthroughRegion: root.popupTriggerRegion(powerMenuWindow.screen)
-            onDismissed: Overlays.powerMenu.close()
+            onDismissed: root.overlay.close()
             onPopupActiveChanged: {
                 if (!popupActive)
                     return;
-                const anchor = Overlays.powerMenu.options.anchor;
+                const anchor = root.overlay.options.anchor;
                 upperAnchor = anchor ? anchor.mapToItem(null, anchor.width, 0) : Qt.point(modelData.width, 0);
                 lowerAnchor = anchor ? anchor.mapToItem(null, anchor.width, anchor.height) : Qt.point(modelData.width, Tokens.layout.barHeight);
             }
@@ -52,7 +52,7 @@ Scope {
                 width: Math.min(180, powerMenuWindow.modelData.width - 2 * inset)
                 height: contentCol.implicitHeight + 20
                 focus: shown
-                Keys.onEscapePressed: Overlays.powerMenu.close()
+                Keys.onEscapePressed: root.overlay.close()
 
                 color: Colors.withAlpha(Colors.surface.floating, Tokens.material.floatingOpacity)
                 radius: Tokens.corner.lg
@@ -70,41 +70,41 @@ Scope {
                     anchors.margins: Tokens.space.base
                     spacing: Tokens.space.xxs
 
-                    Ui.PowerOption {
+                    PowerOption {
                         text: "Lock"
                         icon: Icons.lock
                         onClicked: SessionService.lock()
                     }
 
-                    Ui.PowerOption {
+                    PowerOption {
                         text: "Shutdown"
                         icon: Icons.power
                         onClicked: {
-                            Overlays.powerMenu.close();
+                            root.overlay.close();
                             SessionService.powerOff();
                         }
                     }
 
-                    Ui.PowerOption {
+                    PowerOption {
                         text: "Reboot"
                         icon: Icons.power
                         onClicked: {
-                            Overlays.powerMenu.close();
+                            root.overlay.close();
                             SessionService.reboot();
                         }
                     }
 
-                    Ui.PowerOption {
+                    PowerOption {
                         text: "Suspend"
                         icon: Icons.power
                         onClicked: SessionService.suspend()
                     }
 
-                    Ui.PowerOption {
+                    PowerOption {
                         text: "Exit"
                         icon: Icons.power
                         onClicked: {
-                            Overlays.powerMenu.close();
+                            root.overlay.close();
                             SessionService.logout();
                         }
                     }

@@ -1,12 +1,11 @@
 import QtQuick
-import qs.core.services
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Ui.RegionSelector {
     active: ScreenTools.qrSelecting
     prompt: "QRコードをドラッグで囲む • 右クリックでキャンセル"
-    promptFont: Tokens.font.bodyBold
+    promptFont: Typography.bodyBold
     dimOpacity: 0.2
     selectionOpacity: 0.13
     selectionBorderWidth: Tokens.stroke.selection

@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Wayland
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
 
 Scope {
     id: root
@@ -25,7 +25,7 @@ Scope {
             screen: modelData
             WlrLayershell.namespace: root.windowNamespace
             WlrLayershell.keyboardFocus: popupActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-            onDismissed: root.session.close()
+            onDismissed: root.session.closeRequested()
 
             popupActive: root.session.visible && modelData.name === root.session.focusedOutputName
             popupSurface: panel

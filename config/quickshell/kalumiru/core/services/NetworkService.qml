@@ -1,8 +1,8 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
-import Quickshell.Networking
 import Quickshell.Io
+import Quickshell.Networking
 
 QtObject {
     id: root

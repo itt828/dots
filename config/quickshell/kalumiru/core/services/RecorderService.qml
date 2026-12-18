@@ -2,10 +2,12 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
-import qs.core
+import qs.core.backend
 
 QtObject {
     id: root
+
+    signal recordingRequested()
 
     property string outputName: ""
     property string geometry: ""
@@ -26,7 +28,7 @@ QtObject {
     function start(output: string, selectRegion: bool, panelExitDuration: int): void {
         if (busy)
             return;
-        Overlays.controlCenter.close();
+        recordingRequested();
         status = "";
         recorderError = "";
         outputName = output;

@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
 import qs.core.services
+import qs.design.components as Ui
+import qs.design.foundations
 
 Ui.PanelCard {
     id: root
@@ -59,18 +59,18 @@ Ui.PanelCard {
                 text: root.player?.trackTitle || "タイトルなし"
                 textFormat: Text.PlainText
                 color: Colors.content.primary
-                font.family: Tokens.font.family.ui
-                font.pixelSize: Tokens.font.size.body
-                font.weight: Tokens.font.weight.bold
+                font.family: Typography.family.ui
+                font.pixelSize: Typography.size.body
+                font.weight: Typography.weight.bold
             }
             Ui.MarqueeText {
-                font.weight: Tokens.font.weight.regular
+                font.weight: Typography.weight.regular
                 Layout.fillWidth: true
                 text: [root.player?.trackArtist || root.player?.identity, root.outputLabel].filter(value => value).join(" · ")
                 textFormat: Text.PlainText
                 color: Colors.content.secondary
-                font.family: Tokens.font.family.ui
-                font.pixelSize: Tokens.font.size.label
+                font.family: Typography.family.ui
+                font.pixelSize: Typography.size.label
             }
         }
 

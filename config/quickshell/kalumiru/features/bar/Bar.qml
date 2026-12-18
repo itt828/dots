@@ -3,13 +3,23 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import qs.core
-import qs.core.ui.foundations
-import qs.features.bar.widgets as BarUi
-import qs.core.ui.components as Ui
 import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
+import qs.features.bar.widgets as BarUi
 
 Scope {
+    id: root
+
+    required property var screens
+    required property string keyboardOutput
+
+    signal pageRequested(string output, string page)
+    signal searchRequested(string output)
+    signal notificationsRequested(string output)
+    signal powerRequested(string output, Item anchor)
+
     function popupTriggerRegion(output: ShellScreen): Region {
         return barWindows.instances.find(window => window.screen === output)?.popupTriggers ?? null;
     }
@@ -35,7 +45,7 @@ Scope {
     Variants {
         id: barWindows
 
-        model: Quickshell.screens.filter(screen => SettingsService.targetScreens.length === 0 || SettingsService.targetScreens.includes(screen.name))
+        model: root.screens
 
         PanelWindow {
             id: barWindow
@@ -48,7 +58,7 @@ Scope {
             screen: modelData
             color: "transparent"
             WlrLayershell.namespace: "kalumiru:bar"
-            WlrLayershell.keyboardFocus: (Overlays.controlCenter.shown(modelData.name) || Overlays.powerMenu.shown(modelData.name)) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: root.keyboardOutput === modelData.name ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             exclusiveZone: Tokens.layout.barHeight + Tokens.layout.barInset
             implicitHeight: Tokens.layout.barHeight + 12
             mask: Region {
@@ -129,7 +139,7 @@ Scope {
 
                         BarUi.SearchButton {
                             radius: height / 2
-                            outputName: barWindow.modelData.name
+                            onClicked: root.searchRequested(barWindow.modelData.name)
                         }
                     }
 
@@ -182,7 +192,7 @@ Scope {
                         availableWidth: Math.max(0, Math.floor(barContent.centerLimit - barContent.leftReserve - clockPill.width - 2 * barContent.gap))
                         onTrackActivated: busName => {
                             MediaService.selectedBus = busName;
-                            Overlays.controlCenter.open(barWindow.modelData.name, { page: "audio" });
+                            root.pageRequested(barWindow.modelData.name, "audio");
                         }
 
                         TapHandler {
@@ -197,7 +207,7 @@ Scope {
                         BarUi.Clock {
                             radius: height / 2
                             toolTip: "カレンダー · 右クリックでメディア設定"
-                            onClicked: Overlays.controlCenter.open(barWindow.modelData.name, { page: "calendar" })
+                            onClicked: root.pageRequested(barWindow.modelData.name, "calendar")
                         }
 
                         TapHandler {
@@ -252,7 +262,7 @@ Scope {
 
                             radius: height / 2
                             notificationService: NotificationService
-                            outputName: barWindow.modelData.name
+                            onClicked: root.notificationsRequested(barWindow.modelData.name)
                         }
                     }
 
@@ -262,7 +272,7 @@ Scope {
                         BarUi.Volume {
                             visible: barWindow.expanded
                             volumeService: VolumeService
-                            outputName: barWindow.modelData.name
+                            onClicked: root.pageRequested(barWindow.modelData.name, "audio")
                         }
                         BarUi.Microphone {
                             volumeService: VolumeService
@@ -274,7 +284,7 @@ Scope {
                         BarUi.Network {
                             showLabel: barWindow.expanded && !MediaService.playing
                             networkService: NetworkService
-                            outputName: barWindow.modelData.name
+                            onClicked: root.pageRequested(barWindow.modelData.name, "network")
                         }
                         BarUi.Battery {}
                     }
@@ -285,8 +295,9 @@ Scope {
                         circular: true
 
                         BarUi.PowerButton {
+                            id: powerButton
                             radius: height / 2
-                            outputName: barWindow.modelData.name
+                            onClicked: root.powerRequested(barWindow.modelData.name, powerButton)
                         }
                     }
                 }

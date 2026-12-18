@@ -1,18 +1,18 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
-import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
 
 ColumnLayout {
     spacing: Tokens.space.sm
 
     Text {
-        font.pixelSize: Tokens.font.size.body
+        font.pixelSize: Typography.size.body
         text: "蓋を閉じたとき"
         color: Colors.content.primary
-        font.family: Tokens.font.family.ui
-        font.weight: Tokens.font.weight.bold
+        font.family: Typography.family.ui
+        font.weight: Typography.weight.bold
     }
 
     Rectangle {
@@ -32,22 +32,22 @@ ColumnLayout {
                 spacing: Tokens.space.xxs
 
                 Text {
-                    font.pixelSize: Tokens.font.size.body
-                    font.weight: Tokens.font.weight.regular
+                    font.pixelSize: Typography.size.body
+                    font.weight: Typography.weight.regular
                     Layout.fillWidth: true
                     text: "クラムシェルモード"
                     color: Colors.content.primary
-                    font.family: Tokens.font.family.ui
+                    font.family: Typography.family.ui
                     wrapMode: Text.Wrap
                 }
 
                 Text {
-                    font.weight: Tokens.font.weight.regular
+                    font.weight: Typography.weight.regular
                     Layout.fillWidth: true
                     text: "有効な外部画面をすべて点灯して作業を続ける"
                     color: Colors.content.secondary
-                    font.family: Tokens.font.family.ui
-                    font.pixelSize: Tokens.font.size.label
+                    font.family: Typography.family.ui
+                    font.pixelSize: Typography.size.label
                     wrapMode: Text.Wrap
                 }
             }
@@ -65,12 +65,12 @@ ColumnLayout {
     }
 
     Text {
-        font.weight: Tokens.font.weight.regular
+        font.weight: Typography.weight.regular
         Layout.fillWidth: true
         text: "外部画面がないとき、またはオフのときはロックしてサスペンドします。"
         color: Colors.content.secondary
-        font.family: Tokens.font.family.ui
-        font.pixelSize: Tokens.font.size.label
+        font.family: Typography.family.ui
+        font.pixelSize: Typography.size.label
         wrapMode: Text.Wrap
     }
 }

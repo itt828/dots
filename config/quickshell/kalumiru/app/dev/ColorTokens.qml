@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
-import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
 
 ColumnLayout {
     id: root
@@ -29,9 +29,9 @@ ColumnLayout {
         Text {
             text: group.title
             color: Colors.content.primary
-            font.family: Tokens.font.family.ui
-            font.pixelSize: Tokens.font.size.body
-            font.weight: Tokens.font.weight.bold
+            font.family: Typography.family.ui
+            font.pixelSize: Typography.size.body
+            font.weight: Typography.weight.bold
         }
 
         GridLayout {
@@ -92,22 +92,22 @@ ColumnLayout {
                     }
 
                     Text {
-                        font.weight: Tokens.font.weight.regular
+                        font.weight: Typography.weight.regular
                         Layout.fillWidth: true
                         text: tile.modelData
                         color: Colors.content.primary
-                        font.family: Tokens.font.family.mono
-                        font.pixelSize: Tokens.font.size.label
+                        font.family: Typography.family.mono
+                        font.pixelSize: Typography.size.label
                         elide: Text.ElideRight
                     }
 
                     TextEdit {
-                        font.weight: Tokens.font.weight.regular
+                        font.weight: Typography.weight.regular
                         Layout.fillWidth: true
                         text: tile.swatch.toString().toUpperCase()
                         color: Colors.content.secondary
-                        font.family: Tokens.font.family.mono
-                        font.pixelSize: Tokens.font.size.label
+                        font.family: Typography.family.mono
+                        font.pixelSize: Typography.size.label
                         readOnly: true
                         selectByMouse: true
                         selectionColor: Colors.selection.text.background

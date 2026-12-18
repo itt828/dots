@@ -1,8 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
+import qs.design.components as Ui
+import qs.design.foundations
 
 Rectangle {
     id: root
@@ -37,13 +37,13 @@ Rectangle {
         TextInput {
             id: searchInput
 
-            font.weight: Tokens.font.weight.regular
+            font.weight: Typography.weight.regular
             Layout.fillWidth: true
             Layout.fillHeight: true
             verticalAlignment: TextInput.AlignVCenter
             color: Colors.content.primary
-            font.family: Tokens.font.family.ui
-            font.pixelSize: Tokens.font.size.body
+            font.family: Typography.family.ui
+            font.pixelSize: Typography.size.body
             selectionColor: Colors.selection.text.background
             selectedTextColor: Colors.selection.text.foreground
             text: root.session.query
@@ -57,7 +57,7 @@ Rectangle {
                 if (searchInput.inputMethodComposing)
                     return;
                 if (event.key === Qt.Key_Escape) {
-                    root.session.close();
+                    root.session.closeRequested();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Down) {
                     root.session.moveSelection(1);
@@ -76,7 +76,7 @@ Rectangle {
         }
     }
     Text {
-        font.weight: Tokens.font.weight.regular
+        font.weight: Typography.weight.regular
         anchors {
             left: parent.left
             leftMargin: inputRow.x + searchInput.x
@@ -85,8 +85,8 @@ Rectangle {
         visible: searchInput.text.length === 0
         text: root.placeholder
         color: Colors.content.secondary
-        font.family: Tokens.font.family.ui
-        font.pixelSize: Tokens.font.size.body
+        font.family: Typography.family.ui
+        font.pixelSize: Typography.size.body
         z: 1
     }
 }

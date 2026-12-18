@@ -4,9 +4,9 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import qs.core.ui.foundations
-import qs.core.ui.components as Ui
-import qs.core.services
+import qs.core.settings
+import qs.design.components as Ui
+import qs.design.foundations
 
 FloatingWindow {
     id: root
@@ -59,9 +59,9 @@ FloatingWindow {
                 Text {
                     text: "コンポーネントギャラリー"
                     color: Colors.content.primary
-                    font.family: Tokens.font.family.ui
-                    font.pixelSize: Tokens.font.size.display
-                    font.weight: Tokens.font.weight.bold
+                    font.family: Typography.family.ui
+                    font.pixelSize: Typography.size.display
+                    font.weight: Typography.weight.bold
                 }
 
                 Ui.SectionLabel {
